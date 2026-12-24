@@ -25,9 +25,14 @@ final class AuthController
             Response::redirect(route_url('login'));
         }
 
-        if (Auth::attempt($email, $password)) {
+        $status = Auth::attemptStatus($email, $password);
+        if ($status === 'ok') {
             Response::flash('success', 'Welcome back to ' . APP_NAME . '!');
             Response::redirect(route_url('dashboard'));
+        }
+        if ($status === 'throttled') {
+            Response::flash('error', 'Too many failed login attempts. Please wait 15 minutes before trying again.');
+            Response::redirect(route_url('login'));
         }
 
         Response::flash('error', 'Invalid credentials or inactive account.');

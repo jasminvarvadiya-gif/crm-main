@@ -2,6 +2,10 @@
 
 @section('heading', 'Reports & Analytics')
 
+@section('actions')
+  <a href="{{ route_url('reports/export') }}" class="btn btn-outline btn-sm">Export CSV</a>
+@endsection
+
 @section('content')
   <div class="grid grid-2">
     <div class="card">

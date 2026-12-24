@@ -2,10 +2,13 @@
 declare(strict_types=1);
 
 /**
- * Authentication & Session Security (Module 01)
+ * Authentication, Session Hardening & Brute-Force Protection (Module 01)
  */
 final class Auth
 {
+    private const MAX_FAILED_ATTEMPTS = 5;
+    private const LOCKOUT_MINUTES = 15;
+
     private static ?array $cachedUser = null;
 
     public static function startSession(): void
@@ -63,17 +66,43 @@ final class Auth
         return $user;
     }
 
-    public static function attempt(string $email, string $password): bool
+    /**
+     * Check if email/IP is currently locked out after 5 failed attempts in 15 minutes.
+     */
+    public static function isThrottled(string $email): bool
+    {
+        $pdo = Database::getInstance();
+        $ip = $_SERVER['REMOTE_ADDR'] ?? '';
+        $stmt = $pdo->prepare(
+            "SELECT COUNT(*) FROM security_logs
+             WHERE event_type = 'login_failed'
+               AND (email = ? OR ip_address = ?)
+               AND created_at >= DATE_SUB(NOW(), INTERVAL ? MINUTE)"
+        );
+        $stmt->execute([strtolower(trim($email)), $ip, self::LOCKOUT_MINUTES]);
+        return (int)$stmt->fetchColumn() >= self::MAX_FAILED_ATTEMPTS;
+    }
+
+    /**
+     * Attempt login. Returns 'ok', 'throttled', or 'invalid'.
+     */
+    public static function attemptStatus(string $email, string $password): string
     {
         self::startSession();
+        $cleanEmail = strtolower(trim($email));
+
+        if (self::isThrottled($cleanEmail)) {
+            return 'throttled';
+        }
+
         $pdo = Database::getInstance();
         $stmt = $pdo->prepare('SELECT * FROM users WHERE email = ? LIMIT 1');
-        $stmt->execute([strtolower(trim($email))]);
+        $stmt->execute([$cleanEmail]);
         $user = $stmt->fetch();
 
         if (!$user || !(int)$user['is_active'] || !password_verify($password, $user['password_hash'])) {
-            self::logSecurityEvent($user['id'] ?? null, 'login_failed', 'Failed login attempt for ' . $email);
-            return false;
+            self::logSecurityEvent($user['id'] ?? null, 'login_failed', 'Failed login attempt', $cleanEmail);
+            return 'invalid';
         }
 
         session_regenerate_id(true);
@@ -82,9 +111,14 @@ final class Auth
         self::$cachedUser = null;
 
         $pdo->prepare('UPDATE users SET last_login_at = NOW() WHERE id = ?')->execute([$user['id']]);
-        self::logSecurityEvent((int)$user['id'], 'login_success', 'User signed in successfully');
+        self::logSecurityEvent((int)$user['id'], 'login_success', 'User signed in', $cleanEmail);
 
-        return true;
+        return 'ok';
+    }
+
+    public static function attempt(string $email, string $password): bool
+    {
+        return self::attemptStatus($email, $password) === 'ok';
     }
 
     public static function logout(): void
@@ -113,23 +147,24 @@ final class Auth
         return $user;
     }
 
-    public static function logSecurityEvent(?int $userId, string $eventType, string $details = ''): void
+    public static function logSecurityEvent(?int $userId, string $eventType, string $details = '', ?string $email = null): void
     {
         try {
             $pdo = Database::getInstance();
             $stmt = $pdo->prepare(
-                'INSERT INTO security_logs (user_id, event_type, ip_address, user_agent, details)
-                 VALUES (?, ?, ?, ?, ?)'
+                'INSERT INTO security_logs (user_id, email, event_type, ip_address, user_agent, details)
+                 VALUES (?, ?, ?, ?, ?, ?)'
             );
             $stmt->execute([
                 $userId,
+                $email ? strtolower(trim($email)) : null,
                 $eventType,
                 $_SERVER['REMOTE_ADDR'] ?? null,
                 substr($_SERVER['HTTP_USER_AGENT'] ?? '', 0, 250),
                 $details,
             ]);
         } catch (Throwable) {
-            // Do not break auth flow if logging fails
+            // Keep auth flow resilient
         }
     }
 }

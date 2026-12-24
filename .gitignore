@@ -1,3 +1,4 @@
+/config/env.php
 /storage/views/*
 !/storage/views/.gitkeep
 /backups/*.sql

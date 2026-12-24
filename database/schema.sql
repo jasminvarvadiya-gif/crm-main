@@ -89,10 +89,12 @@ CREATE TABLE `companies` (
   `owner_id` INT UNSIGNED NULL,
   `created_by` INT UNSIGNED NULL,
   `notes` TEXT NULL,
+  `deleted_at` DATETIME NULL,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX `idx_companies_owner` (`owner_id`),
   INDEX `idx_companies_name` (`name`),
+  INDEX `idx_companies_deleted` (`deleted_at`),
   CONSTRAINT `fk_companies_owner` FOREIGN KEY (`owner_id`) REFERENCES `users`(`id`) ON DELETE SET NULL,
   CONSTRAINT `fk_companies_creator` FOREIGN KEY (`created_by`) REFERENCES `users`(`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB;
@@ -117,11 +119,13 @@ CREATE TABLE `contacts` (
   `status` ENUM('active', 'inactive', 'vip') NOT NULL DEFAULT 'active',
   `address` TEXT NULL,
   `notes` TEXT NULL,
+  `deleted_at` DATETIME NULL,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX `idx_contacts_company` (`company_id`),
   INDEX `idx_contacts_owner` (`owner_id`),
   INDEX `idx_contacts_email` (`email`),
+  INDEX `idx_contacts_deleted` (`deleted_at`),
   CONSTRAINT `fk_contacts_company` FOREIGN KEY (`company_id`) REFERENCES `companies`(`id`) ON DELETE SET NULL,
   CONSTRAINT `fk_contacts_source` FOREIGN KEY (`lead_source_id`) REFERENCES `lead_sources`(`id`) ON DELETE SET NULL,
   CONSTRAINT `fk_contacts_owner` FOREIGN KEY (`owner_id`) REFERENCES `users`(`id`) ON DELETE SET NULL,
@@ -151,11 +155,13 @@ CREATE TABLE `leads` (
   `converted_deal_id` INT UNSIGNED NULL,
   `converted_at` DATETIME NULL,
   `notes` TEXT NULL,
+  `deleted_at` DATETIME NULL,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX `idx_leads_status` (`status`),
   INDEX `idx_leads_priority` (`priority`),
   INDEX `idx_leads_owner` (`owner_id`),
+  INDEX `idx_leads_deleted` (`deleted_at`),
   CONSTRAINT `fk_leads_source` FOREIGN KEY (`lead_source_id`) REFERENCES `lead_sources`(`id`) ON DELETE SET NULL,
   CONSTRAINT `fk_leads_owner` FOREIGN KEY (`owner_id`) REFERENCES `users`(`id`) ON DELETE SET NULL,
   CONSTRAINT `fk_leads_assigned_by` FOREIGN KEY (`assigned_by`) REFERENCES `users`(`id`) ON DELETE SET NULL,
@@ -183,12 +189,14 @@ CREATE TABLE `deals` (
   `owner_id` INT UNSIGNED NULL,
   `created_by` INT UNSIGNED NULL,
   `description` TEXT NULL,
+  `deleted_at` DATETIME NULL,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX `idx_deals_stage` (`stage_id`),
   INDEX `idx_deals_owner` (`owner_id`),
   INDEX `idx_deals_company` (`company_id`),
   INDEX `idx_deals_contact` (`contact_id`),
+  INDEX `idx_deals_deleted` (`deleted_at`),
   CONSTRAINT `fk_deals_company` FOREIGN KEY (`company_id`) REFERENCES `companies`(`id`) ON DELETE SET NULL,
   CONSTRAINT `fk_deals_contact` FOREIGN KEY (`contact_id`) REFERENCES `contacts`(`id`) ON DELETE SET NULL,
   CONSTRAINT `fk_deals_lead` FOREIGN KEY (`lead_id`) REFERENCES `leads`(`id`) ON DELETE SET NULL,
@@ -306,18 +314,36 @@ CREATE TABLE `database_backups` (
 ) ENGINE=InnoDB;
 
 -- ----------------------------------------------------------------------------
--- 12. AUDIT / SECURITY LOGS (Module 01)
+-- 12. IN-APP NOTIFICATIONS
+-- ----------------------------------------------------------------------------
+DROP TABLE IF EXISTS `notifications`;
+CREATE TABLE `notifications` (
+  `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `user_id` INT UNSIGNED NOT NULL,
+  `title` VARCHAR(160) NOT NULL,
+  `message` TEXT NULL,
+  `link` VARCHAR(255) NULL,
+  `is_read` TINYINT(1) NOT NULL DEFAULT 0,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX `idx_notif_user_read` (`user_id`, `is_read`),
+  CONSTRAINT `fk_notif_user` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- ----------------------------------------------------------------------------
+-- 13. AUDIT / SECURITY LOGS (Module 01)
 -- ----------------------------------------------------------------------------
 DROP TABLE IF EXISTS `security_logs`;
 CREATE TABLE `security_logs` (
   `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   `user_id` INT UNSIGNED NULL,
+  `email` VARCHAR(160) NULL,
   `event_type` VARCHAR(80) NOT NULL,
   `ip_address` VARCHAR(45) NULL,
   `user_agent` VARCHAR(255) NULL,
   `details` TEXT NULL,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   INDEX `idx_seclogs_user` (`user_id`),
+  INDEX `idx_seclogs_throttle` (`email`, `event_type`, `created_at`),
   CONSTRAINT `fk_seclogs_user` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 

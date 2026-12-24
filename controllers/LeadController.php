@@ -186,6 +186,85 @@ final class LeadController
         }
     }
 
+    public static function exportCsv(): void
+    {
+        $user = Auth::requireAuth();
+        $leads = Lead::list([], $user);
+
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="crm_leads_' . date('Y-m-d') . '.csv"');
+        $out = fopen('php://output', 'w');
+        fputcsv($out, ['ID', 'Full Name', 'Company', 'Email', 'Phone', 'Source', 'Status', 'Priority', 'Estimated Value', 'Owner', 'Created At']);
+        foreach ($leads as $l) {
+            fputcsv($out, [$l['id'], $l['full_name'], $l['company_name'], $l['email'], $l['phone'], $l['source_name'], $l['status'], $l['priority'], $l['estimated_value'], $l['owner_name'], $l['created_at']]);
+        }
+        fclose($out);
+        exit;
+    }
+
+    public static function showImport(): void
+    {
+        $user = Auth::requireAuth();
+        Blade::render('user.leads.import', [
+            'pageTitle' => 'Import Leads CSV — ' . APP_NAME,
+            'activeNav' => 'leads',
+            'user'      => $user,
+            'flash'     => Response::consumeFlash(),
+            'sources'   => AdminSettings::leadSources(true),
+            'owners'    => RBAC::assignableUsers($user),
+        ]);
+    }
+
+    public static function importCsv(): void
+    {
+        $user = Auth::requireAuth();
+        Csrf::verifyOrAbort();
+
+        if (!isset($_FILES['csv_file']) || $_FILES['csv_file']['error'] !== UPLOAD_ERR_OK) {
+            Response::flash('error', 'Please upload a valid CSV file.');
+            Response::redirect(route_url('leads/import'));
+        }
+
+        $ownerId = Validator::cleanInt($_POST['owner_id'] ?? null, (int)$user['id']);
+        if (!RBAC::canAccessOwner($ownerId, $user)) {
+            $ownerId = (int)$user['id'];
+        }
+        $sourceId = Validator::cleanInt($_POST['lead_source_id'] ?? null);
+
+        $handle = fopen($_FILES['csv_file']['tmp_name'], 'r');
+        if (!$handle) {
+            Response::flash('error', 'Could not read CSV file.');
+            Response::redirect(route_url('leads/import'));
+        }
+
+        $header = fgetcsv($handle); // Skip header row
+        $imported = 0;
+        while (($row = fgetcsv($handle)) !== false) {
+            $fullName = Validator::cleanString($row[0] ?? '', 140);
+            if ($fullName === '') {
+                continue;
+            }
+            Lead::create([
+                'full_name'       => $fullName,
+                'company_name'    => Validator::cleanString($row[1] ?? '', 160),
+                'email'           => Validator::cleanEmail($row[2] ?? ''),
+                'phone'           => Validator::cleanString($row[3] ?? '', 40),
+                'job_title'       => Validator::cleanString($row[4] ?? '', 100),
+                'lead_source_id'  => $sourceId,
+                'status'          => 'new',
+                'priority'        => Validator::inEnum(strtolower(trim($row[5] ?? 'medium')), ['low', 'medium', 'high', 'urgent'], 'medium'),
+                'estimated_value' => Validator::cleanFloat($row[6] ?? 0),
+                'owner_id'        => $ownerId,
+                'notes'           => Validator::cleanText($row[7] ?? 'Imported via CSV'),
+            ], (int)$user['id']);
+            $imported++;
+        }
+        fclose($handle);
+
+        Response::flash('success', "Successfully imported {$imported} lead(s) from CSV.");
+        Response::redirect(route_url('leads'));
+    }
+
     public static function delete(): void
     {
         $user = Auth::requireAuth();

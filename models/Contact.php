@@ -6,7 +6,7 @@ final class Contact extends BaseModel
     public static function list(array $filters = [], ?array $user = null): array
     {
         [$scopeSql, $params] = RBAC::scopeSql('ct.owner_id', $user);
-        $where = [$scopeSql];
+        $where = [$scopeSql, 'ct.deleted_at IS NULL'];
 
         if (!empty($filters['search'])) {
             $where[] = '(ct.first_name LIKE ? OR ct.last_name LIKE ? OR ct.email LIKE ? OR ct.phone LIKE ? OR c.name LIKE ?)';
@@ -42,7 +42,7 @@ final class Contact extends BaseModel
             "SELECT ct.id, CONCAT(ct.first_name, ' ', ct.last_name) AS full_name, c.name AS company_name
              FROM contacts ct
              LEFT JOIN companies c ON c.id = ct.company_id
-             WHERE {$scopeSql}
+             WHERE {$scopeSql} AND ct.deleted_at IS NULL
              ORDER BY ct.first_name, ct.last_name"
         );
         $stmt->execute($params);
@@ -57,7 +57,7 @@ final class Contact extends BaseModel
              LEFT JOIN companies c ON c.id = ct.company_id
              LEFT JOIN lead_sources ls ON ls.id = ct.lead_source_id
              LEFT JOIN users u ON u.id = ct.owner_id
-             WHERE ct.id = ? LIMIT 1'
+             WHERE ct.id = ? AND ct.deleted_at IS NULL LIMIT 1'
         );
         $stmt->execute([$id]);
         $row = $stmt->fetch();
@@ -119,7 +119,7 @@ final class Contact extends BaseModel
 
     public static function delete(int $id): void
     {
-        self::db()->prepare('DELETE FROM contacts WHERE id = ?')->execute([$id]);
+        self::db()->prepare('UPDATE contacts SET deleted_at = NOW() WHERE id = ?')->execute([$id]);
     }
 
     public static function deals(int $contactId): array

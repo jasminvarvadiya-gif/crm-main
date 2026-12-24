@@ -6,7 +6,7 @@ final class Deal extends BaseModel
     public static function list(array $filters = [], ?array $user = null): array
     {
         [$scopeSql, $params] = RBAC::scopeSql('d.owner_id', $user);
-        $where = [$scopeSql];
+        $where = [$scopeSql, 'd.deleted_at IS NULL'];
 
         if (!empty($filters['search'])) {
             $where[] = '(d.title LIKE ? OR c.name LIKE ? OR CONCAT(ct.first_name, " ", ct.last_name) LIKE ?)';
@@ -51,7 +51,7 @@ final class Deal extends BaseModel
              LEFT JOIN companies c ON c.id = d.company_id
              LEFT JOIN contacts ct ON ct.id = d.contact_id
              LEFT JOIN users u ON u.id = d.owner_id
-             WHERE d.id = ? LIMIT 1'
+             WHERE d.id = ? AND d.deleted_at IS NULL LIMIT 1'
         );
         $stmt->execute([$id]);
         $row = $stmt->fetch();
@@ -158,12 +158,15 @@ final class Deal extends BaseModel
                 $dealId,
                 $actorId
             );
+            if (!empty($existing['owner_id']) && (int)$existing['owner_id'] !== $actorId) {
+                Notification::create((int)$existing['owner_id'], 'Deal Stage Updated', "'{$existing['title']}' moved to {$stage['name']}.", route_url('deals/show', ['id' => $dealId]));
+            }
         }
         return true;
     }
 
     public static function delete(int $id): void
     {
-        self::db()->prepare('DELETE FROM deals WHERE id = ?')->execute([$id]);
+        self::db()->prepare('UPDATE deals SET deleted_at = NOW() WHERE id = ?')->execute([$id]);
     }
 }

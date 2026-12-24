@@ -5,26 +5,43 @@ declare(strict_types=1);
  * Application Configuration & Global Helpers
  */
 
-define('APP_NAME', 'Social Amplifiers CRM');
-define('APP_VERSION', '2.0.0');
+$__envPath = __DIR__ . DIRECTORY_SEPARATOR . 'env.php';
+$__env = is_file($__envPath) ? (array)require $__envPath : [];
+
+define('APP_ENV', $__env);
+define('APP_NAME', (string)($__env['APP_NAME'] ?? 'Social Amplifiers CRM'));
+define('APP_VERSION', '3.0.0');
+define('APP_DEBUG', (bool)($__env['APP_DEBUG'] ?? false));
 define('ROOT_PATH', dirname(__DIR__));
 define('VIEWS_PATH', ROOT_PATH . DIRECTORY_SEPARATOR . 'views');
 define('CACHE_PATH', ROOT_PATH . DIRECTORY_SEPARATOR . 'storage' . DIRECTORY_SEPARATOR . 'views');
 define('BACKUPS_PATH', ROOT_PATH . DIRECTORY_SEPARATOR . 'backups');
+
+date_default_timezone_set((string)($__env['APP_TIMEZONE'] ?? 'UTC'));
+
+if (APP_DEBUG) {
+    ini_set('display_errors', '1');
+    error_reporting(E_ALL);
+} else {
+    ini_set('display_errors', '0');
+    error_reporting(E_ALL & ~E_DEPRECATED & ~E_NOTICE);
+}
 
 // Auto-detect base URL dynamically for XAMPP (/crm) or root virtual host
 $scriptDir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/'));
 $baseUrl = rtrim($scriptDir, '/');
 define('BASE_URL', $baseUrl === '' ? '' : $baseUrl);
 
-// Role Hierarchy Constants (Blueprint Section 1)
+// Role Hierarchy Constants
 define('ROLE_ADMIN', 'admin');     // Level 1: Full System Control
 define('ROLE_MANAGER', 'manager'); // Level 2: Team Leader
 define('ROLE_MEMBER', 'member');   // Level 3: Sales Executive
 
-/**
- * Generate a route URL that works reliably with or without mod_rewrite.
- */
+function env_value(string $key, mixed $default = null): mixed
+{
+    return APP_ENV[$key] ?? $default;
+}
+
 function route_url(string $path = '', array $query = []): string
 {
     $clean = trim($path, '/');
@@ -33,34 +50,21 @@ function route_url(string $path = '', array $query = []): string
     return BASE_URL . '/index.php' . $qs;
 }
 
-/**
- * Generate an asset URL.
- */
 function asset_url(string $path): string
 {
     return BASE_URL . '/assets/' . ltrim($path, '/');
 }
 
-/**
- * Escape HTML safely.
- */
 function e(?string $value): string
 {
     return htmlspecialchars((string)($value ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
-/**
- * Format currency consistently.
- */
 function format_money(float|int|string|null $amount, string $symbol = '$'): string
 {
-    $num = (float)($amount ?? 0);
-    return $symbol . number_format($num, 2);
+    return $symbol . number_format((float)($amount ?? 0), 2);
 }
 
-/**
- * Format datetime in a readable way.
- */
 function format_date(?string $date, string $format = 'M d, Y'): string
 {
     if (!$date) {
@@ -75,9 +79,23 @@ function format_datetime(?string $date): string
     return format_date($date, 'M d, Y · h:i A');
 }
 
-/**
- * Generate a safe avatar URL if the user has uploaded a profile image.
- */
+function time_ago(?string $datetime): string
+{
+    if (!$datetime) {
+        return 'just now';
+    }
+    $ts = strtotime($datetime);
+    if (!$ts) {
+        return '—';
+    }
+    $diff = time() - $ts;
+    if ($diff < 60) return 'just now';
+    if ($diff < 3600) return floor($diff / 60) . 'm ago';
+    if ($diff < 86400) return floor($diff / 3600) . 'h ago';
+    if ($diff < 604800) return floor($diff / 86400) . 'd ago';
+    return date('M d, Y', $ts);
+}
+
 function user_avatar_url(?array $user): ?string
 {
     $path = trim((string)($user['avatar_path'] ?? ''));
@@ -88,9 +106,6 @@ function user_avatar_url(?array $user): ?string
     return BASE_URL . '/' . $clean;
 }
 
-/**
- * Return human-readable role label.
- */
 function role_label(string $role): string
 {
     return match ($role) {

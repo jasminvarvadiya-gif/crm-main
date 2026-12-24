@@ -3,6 +3,7 @@
 @section('heading', 'Contact Management')
 
 @section('actions')
+  <a href="{{ route_url('contacts/export') }}" class="btn btn-outline btn-sm">Export CSV</a>
   <a href="{{ route_url('contacts/create') }}" class="btn btn-primary btn-sm">+ New Contact</a>
 @endsection
 

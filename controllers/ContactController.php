@@ -160,6 +160,22 @@ final class ContactController
         Response::redirect(route_url('contacts/show', ['id' => $id]));
     }
 
+    public static function exportCsv(): void
+    {
+        $user = Auth::requireAuth();
+        $contacts = Contact::list([], $user);
+
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="crm_contacts_' . date('Y-m-d') . '.csv"');
+        $out = fopen('php://output', 'w');
+        fputcsv($out, ['ID', 'First Name', 'Last Name', 'Company', 'Email', 'Phone', 'Job Title', 'Status', 'Owner', 'Created At']);
+        foreach ($contacts as $c) {
+            fputcsv($out, [$c['id'], $c['first_name'], $c['last_name'], $c['company_name'], $c['email'], $c['phone'], $c['job_title'], $c['status'], $c['owner_name'], $c['created_at']]);
+        }
+        fclose($out);
+        exit;
+    }
+
     public static function delete(): void
     {
         $user = Auth::requireAuth();

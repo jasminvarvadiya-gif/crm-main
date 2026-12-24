@@ -75,7 +75,12 @@ final class Task extends BaseModel
             $data['related_type'] ?: null,
             $data['related_id'] ?: null,
         ]);
-        return (int)self::db()->lastInsertId();
+        $id = (int)self::db()->lastInsertId();
+        $assignedTo = (int)($data['assigned_to'] ?: $actorId);
+        if ($assignedTo !== $actorId) {
+            Notification::create($assignedTo, 'New Task Assigned', "Task '{$data['title']}' is due on {$data['due_date']}.", route_url('tasks'));
+        }
+        return $id;
     }
 
     public static function updateStatus(int $id, string $status, int $actorId): void

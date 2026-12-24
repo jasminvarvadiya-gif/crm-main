@@ -25,6 +25,8 @@ require_once __DIR__ . '/models/Contact.php';
 require_once __DIR__ . '/models/Deal.php';
 require_once __DIR__ . '/models/Task.php';
 require_once __DIR__ . '/models/Activity.php';
+require_once __DIR__ . '/models/Notification.php';
+require_once __DIR__ . '/models/Report.php';
 require_once __DIR__ . '/models/CustomField.php';
 require_once __DIR__ . '/models/AdminSettings.php';
 
@@ -40,6 +42,8 @@ require_once __DIR__ . '/controllers/ActivityController.php';
 require_once __DIR__ . '/controllers/ReportController.php';
 require_once __DIR__ . '/controllers/AdminController.php';
 require_once __DIR__ . '/controllers/ProfileController.php';
+require_once __DIR__ . '/controllers/SearchController.php';
+require_once __DIR__ . '/controllers/NotificationController.php';
 
 Auth::startSession();
 
@@ -60,10 +64,13 @@ $routes = [
         'leads/create'           => [LeadController::class, 'create'],
         'leads/show'             => [LeadController::class, 'show'],
         'leads/edit'             => [LeadController::class, 'edit'],
+        'leads/export'           => [LeadController::class, 'exportCsv'],
+        'leads/import'           => [LeadController::class, 'showImport'],
         'contacts'               => [ContactController::class, 'index'],
         'contacts/create'        => [ContactController::class, 'create'],
         'contacts/show'          => [ContactController::class, 'show'],
         'contacts/edit'          => [ContactController::class, 'edit'],
+        'contacts/export'        => [ContactController::class, 'exportCsv'],
         'companies'              => [CompanyController::class, 'index'],
         'companies/create'       => [CompanyController::class, 'create'],
         'companies/show'         => [CompanyController::class, 'show'],
@@ -75,6 +82,8 @@ $routes = [
         'tasks'                  => [TaskController::class, 'index'],
         'activities'             => [ActivityController::class, 'index'],
         'reports'                => [ReportController::class, 'index'],
+        'reports/export'         => [ReportController::class, 'exportCsv'],
+        'search'                 => [SearchController::class, 'index'],
         'profile'                => [ProfileController::class, 'index'],
         'admin/users'            => [AdminController::class, 'users'],
         'admin/settings'         => [AdminController::class, 'settings'],
@@ -86,6 +95,7 @@ $routes = [
         'leads/store'                 => [LeadController::class, 'store'],
         'leads/update'                => [LeadController::class, 'update'],
         'leads/convert'               => [LeadController::class, 'convert'],
+        'leads/import/store'          => [LeadController::class, 'importCsv'],
         'leads/delete'                => [LeadController::class, 'delete'],
         'contacts/store'              => [ContactController::class, 'store'],
         'contacts/update'             => [ContactController::class, 'update'],
@@ -101,6 +111,7 @@ $routes = [
         'tasks/toggle'                => [TaskController::class, 'toggle'],
         'tasks/delete'                => [TaskController::class, 'delete'],
         'activities/store'            => [ActivityController::class, 'store'],
+        'notifications/read'          => [NotificationController::class, 'markRead'],
         'profile/update'              => [ProfileController::class, 'updateInfo'],
         'profile/avatar'              => [ProfileController::class, 'uploadAvatar'],
         'profile/avatar/remove'       => [ProfileController::class, 'removeAvatar'],

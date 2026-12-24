@@ -6,7 +6,7 @@ final class Lead extends BaseModel
     public static function list(array $filters = [], ?array $user = null): array
     {
         [$scopeSql, $params] = RBAC::scopeSql('l.owner_id', $user);
-        $where = [$scopeSql];
+        $where = [$scopeSql, 'l.deleted_at IS NULL'];
 
         if (!empty($filters['search'])) {
             $where[] = '(l.full_name LIKE ? OR l.company_name LIKE ? OR l.email LIKE ? OR l.phone LIKE ?)';
@@ -49,7 +49,7 @@ final class Lead extends BaseModel
              LEFT JOIN lead_sources ls ON ls.id = l.lead_source_id
              LEFT JOIN users u ON u.id = l.owner_id
              LEFT JOIN users ab ON ab.id = l.assigned_by
-             WHERE l.id = ? LIMIT 1'
+             WHERE l.id = ? AND l.deleted_at IS NULL LIMIT 1'
         );
         $stmt->execute([$id]);
         $row = $stmt->fetch();
@@ -81,6 +81,9 @@ final class Lead extends BaseModel
         $leadId = (int)self::db()->lastInsertId();
 
         Activity::log('note', 'Lead Created', 'Lead captured in system.', 'lead', $leadId, $actorId);
+        if ((int)$ownerId !== $actorId) {
+            Notification::create((int)$ownerId, 'New Lead Assigned', "Lead '{$data['full_name']}' was assigned to you.", route_url('leads/show', ['id' => $leadId]));
+        }
         return $leadId;
     }
 
@@ -122,7 +125,7 @@ final class Lead extends BaseModel
 
     public static function delete(int $id): void
     {
-        self::db()->prepare('DELETE FROM leads WHERE id = ?')->execute([$id]);
+        self::db()->prepare('UPDATE leads SET deleted_at = NOW() WHERE id = ?')->execute([$id]);
     }
 
     /**
