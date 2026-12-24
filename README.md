@@ -1,72 +1,83 @@
-# Social Amplifiers CRM
+# Social Amplifiers CRM (AmplifyCRM)
 
-A lightweight, clean, custom **PHP 8 + MySQL (PDO)** Customer Relationship Management platform built with a **Blade-style template engine**, **3-level Role-Based Access Control (RBAC)**, and **10 connected core modules** — with **module-scoped CSS & JS** embedded directly inside each Blade view.
+A production-ready, lightweight **PHP 8+ & MySQL (InnoDB + PDO)** Customer Relationship Management platform built with a custom **Blade-style template compiler**, **3-level Role-Based Access Control (RBAC)**, **per-user Night Mode & Personal Profiles**, and **module-scoped CSS & JS** embedded directly inside each `.blade.php` view (zero Composer packages, external PHP frameworks, or Node/npm build tools).
 
 ---
 
 ## 1. Request & File Connectivity Tree
 
-Every HTTP request flows through one front controller (`index.php`) and connects cleanly across layers:
+Every HTTP request flows through one Front Controller (`index.php`) with strict MVC separation (**zero raw SQL in Controllers**):
 
 ```text
 Browser Request (GET / POST  index.php?r=<route>)
   │
-  ├── .htaccess                  (optional clean URL rewrite -> index.php?r=$1)
+  ├── .htaccess                  (clean URL rewrite -> index.php?r=$1, disables directory listing)
   │
-  └── index.php                  (Front Controller & Route Map)
+  └── index.php                  (Front Controller & GET/POST Route Map)
         ├── config/
-        │     ├── app.php        (Constants, route_url(), e(), format_money(), role_label())
-        │     └── database.php   (PDO MySQL Singleton — port 3307 default)
+        │     ├── env.php        (gitignored local config: DB_*, APP_DEBUG, APP_TIMEZONE, APP_NAME)
+        │     ├── env.example.php(committed template for config/env.php)
+        │     ├── app.php        (Constants & helpers: route_url(), e(), format_money(), role_label(), time_ago(), user_avatar_url())
+        │     └── database.php   (PDO MySQL Singleton reading exclusively from config/env.php)
         │
         ├── core/
-        │     ├── Auth.php       (Login/Logout, session security, security_logs)
-        │     ├── RBAC.php       (3-Level hierarchy SQL scoping & access checks)
-        │     ├── Csrf.php       (CSRF token field & POST verification)
+        │     ├── Auth.php       (Session hardening, 5-attempt/15-min brute-force throttling, security_logs)
+        │     ├── RBAC.php       (3-Level hierarchy SQL scoping & record ownership checks)
+        │     ├── Csrf.php       (Per-session CSRF token field & POST/AJAX verifier)
         │     ├── Validator.php  (Input sanitization & type/enum validation)
-        │     ├── Response.php   (Redirects, flash messages, JSON responses)
-        │     └── Blade.php      (Template compiler -> storage/views/*.php)
+        │     ├── Response.php   (Redirects, flash messages & JSON responses)
+        │     └── Blade.php      (Template compiler -> storage/views/*.php, auto-invalidates on change)
         │
-        ├── controllers/         (Validates input, checks CSRF & RBAC, calls Models)
+        ├── controllers/         (13 thin controllers: validate, verify CSRF/RBAC, delegate SQL to Models)
         │     ├── AuthController.php
         │     ├── DashboardController.php
-        │     ├── LeadController.php
-        │     ├── ContactController.php
+        │     ├── LeadController.php          (+ CSV Import & Export, Atomic Conversion)
+        │     ├── ContactController.php       (+ CSV Export)
         │     ├── CompanyController.php
-        │     ├── DealController.php
+        │     ├── DealController.php          (+ Kanban AJAX stage move)
         │     ├── TaskController.php
         │     ├── ActivityController.php
-        │     ├── ReportController.php
-        │     └── AdminController.php
+        │     ├── ReportController.php        (+ CSV Export, uses models/Report.php)
+        │     ├── ProfileController.php       (Personal Profile, Avatar Upload, Night Mode, Password Change)
+        │     ├── SearchController.php        (RBAC-scoped Global Cross-Module Search)
+        │     ├── NotificationController.php  (In-App Notifications mark-read)
+        │     └── AdminController.php         (Users/Hierarchy, Settings, Custom Fields, SQL Backups)
         │
-        ├── models/              (Prepared PDO queries & relational business logic)
-        │     ├── BaseModel.php
-        │     ├── User.php
-        │     ├── Lead.php            ──► convert() creates Company + Contact + Deal
-        │     ├── Company.php         ──► links Contacts, Deals & Account Timeline
-        │     ├── Contact.php         ──► links Company, Deals & Timeline
-        │     ├── Deal.php            ──► moveStage() logs stage changes in Activities
-        │     ├── Task.php            ──► completing logs task_completed in Activities
-        │     ├── Activity.php        ──► chronological timeline across all modules
-        │     ├── CustomField.php     ──► dynamic fields for Lead/Contact/Company/Deal
-        │     └── AdminSettings.php   ──► lead sources, stages, settings, .sql backups
+        ├── models/              (12 models: 100% prepared PDO queries & business logic)
+        │     ├── BaseModel.php       (Shared PDO access + reusable paginate() helper)
+        │     ├── User.php            (Users & manager_id hierarchy)
+        │     ├── Lead.php            (Soft deletes + convert() transaction -> Company + Contact + Deal + Notification)
+        │     ├── Company.php         (Soft deletes + linked Contacts, Deals & Account Timeline)
+        │     ├── Contact.php         (Soft deletes + linked Company, Deals & Timeline)
+        │     ├── Deal.php            (Soft deletes + moveStage() logs activity & notifies owner)
+        │     ├── Task.php            (Assignments notify user; completing logs task_completed)
+        │     ├── Activity.php        (Chronological timeline across Lead/Contact/Company/Deal)
+        │     ├── Notification.php    (Unread count, recent alerts, mark read / mark all read)
+        │     ├── Report.php          (Dashboard KPIs, funnel, lead sources, team leaderboard, globalSearch())
+        │     ├── CustomField.php     (Dynamic fields for Lead/Contact/Company/Deal)
+        │     └── AdminSettings.php   (Lead sources, pipeline stages, settings, pure-PHP .sql backups)
         │
-        └── views/               (Blade templates with embedded CSS & JS per module)
+        └── views/               (28 Blade templates with embedded module-scoped CSS & JS)
               ├── layouts/
-              │     ├── app.blade.php       (Sidebar + Topbar + @yield('styles'|'content'|'scripts'))
-              │     └── guest.blade.php     (Auth layout)
+              │     ├── app.blade.php       (Light Studio Sidebar, SVG Icons, Global Search, Notification Bell, Night Mode toggle, Quick Preview Drawer)
+              │     └── guest.blade.php     (Split-Screen Auth Shell)
               ├── auth/
-              │     └── login.blade.php     (Embedded demo-login JS)
+              │     └── login.blade.php     (Sign-in form + temporary dev quick-login buttons)
               ├── components/
               │     ├── custom-fields.blade.php
+              │     ├── pagination.blade.php
               │     └── timeline.blade.php  (Embedded timeline CSS + Log Activity form)
               ├── user/
-              │     ├── dashboard.blade.php (Embedded KPI & funnel CSS)
-              │     ├── leads/      (index, form, show)
+              │     ├── dashboard.blade.php (Hero strip, KPI icon chips, pipeline funnel, tasks, stream)
+              │     ├── search.blade.php    (Global cross-module search results)
+              │     ├── profile/
+              │     │     └── index.blade.php (Role-specific stats, Avatar upload, Night Mode switch, Password, Directory)
+              │     ├── leads/      (index, form, show, import)
               │     ├── contacts/   (index, form, show)
               │     ├── companies/  (index, form, show)
               │     ├── deals/      (index [Kanban CSS + Drag&Drop JS], form, show)
               │     ├── tasks/      (index)
-              │     ├── activities/ (index [Embedded timeline CSS])
+              │     ├── activities/ (index)
               │     └── reports/    (index)
               └── admin/
                     ├── users.blade.php
@@ -77,13 +88,13 @@ Browser Request (GET / POST  index.php?r=<route>)
 ```mermaid
 flowchart TD
     Req["Browser Request (index.php?r=...)"] --> Router["index.php (Front Controller)"]
-    Router --> Core["config/ + core/ (Auth, RBAC, CSRF, Validator, Blade)"]
-    Core --> Ctrl["controllers/*Controller.php"]
-    Ctrl --> Model["models/*.php (PDO Prepared Statements)"]
-    Model --> DB[("MySQL: crm_db")]
+    Router --> Core["config/env.php + core/ (Auth, RBAC, CSRF, Validator, Blade)"]
+    Core --> Ctrl["controllers/*Controller.php (No Raw SQL)"]
+    Ctrl --> Model["models/*.php (PDO Prepared Statements + Soft Deletes)"]
+    Model --> DB[("MySQL: crm_db (15 Tables)")]
     Ctrl --> View["views/**/*.blade.php (Embedded CSS & JS)"]
-    View --> Cache["storage/views/*.php (Auto-recompiled cache)"]
-    Cache --> Resp["HTML / JSON Response"]
+    View --> Cache["storage/views/*.php (HTTP Blocked, Auto-Recompiled)"]
+    Cache --> Resp["HTML / CSV / JSON Response"]
 ```
 
 ---
@@ -91,129 +102,102 @@ flowchart TD
 ## 2. Complete Folder Tree
 
 ```text
-c:\xampp\htdocs\crm\
-├── .gitignore                 # Ignores compiled view cache & generated .sql backups
-├── .htaccess                  # Optional Apache mod_rewrite + disables directory listing
+crm/
+├── .gitignore                 # Ignores config/env.php, storage/views/*, backups/*.sql, uploads/avatars/*
+├── .htaccess                  # Optional clean URL rewrite + disables directory listing
 ├── index.php                  # Front controller & GET/POST route table
-├── setup.php                  # One-click DB installer (creates crm_db & seeds demo data)
-├── README.md                  # This architecture & connectivity guide
+├── README.md                  # Architecture & connectivity guide
 ├── config/
-│   ├── app.php                # App constants, URL/escaping/formatting helpers
-│   └── database.php           # PDO MySQL connection singleton
-├── core/
-│   ├── Auth.php               # Session authentication & security audit logger
-│   ├── Blade.php              # Lightweight Blade compiler (@extends, @section, @yield, @include, @csrf, @if, @foreach)
-│   ├── Csrf.php               # CSRF token generator & validator
-│   ├── RBAC.php               # 3-level organizational hierarchy scoping
-│   ├── Response.php           # Redirect, flash message & JSON helpers
-│   └── Validator.php          # String, text, email, int, float & enum sanitization
-├── controllers/               # 10 module controllers
-├── models/                    # 10 relational models
-├── views/
-│   ├── layouts/               # Shared authenticated & guest shells
-│   ├── auth/                  # Login view
-│   ├── components/            # Reusable custom-fields & timeline partials
-│   ├── user/                  # Operational CRM modules (Dashboard, Leads, Companies, Contacts, Deals, Tasks, Activities, Reports)
-│   └── admin/                 # Level 1 Admin Panel (Users, Settings & Custom Fields, Backups & Security)
+│   ├── env.php                # Local credentials & APP_DEBUG / APP_TIMEZONE (gitignored)
+│   ├── env.example.php        # Template configuration file
+│   ├── app.php                # Constants, URL/escaping/formatting/time_ago/avatar helpers
+│   └── database.php           # PDO MySQL singleton reading config/env.php
+├── core/                      # Auth, Blade, Csrf, RBAC, Response, Validator
+├── controllers/               # 13 thin controllers
+├── models/                    # 12 relational models
+├── views/                     # 28 Blade templates (layouts, auth, components, user, admin)
 ├── database/
-│   ├── schema.sql             # 14 relational InnoDB tables with foreign keys & indexes
-│   └── seed.sql               # Sample users, sources, stages, companies, contacts, leads, deals, tasks, activities
-├── storage/views/             # Auto-generated compiled Blade PHP cache (auto-invalidates on view/Blade.php edit)
-└── backups/                   # Generated SQL database backups (Admin Panel)
+│   ├── schema.sql             # 15 relational InnoDB tables with FKs, indexes & deleted_at soft deletes
+│   └── seed.sql               # Optional local dev seed data
+├── storage/
+│   ├── .htaccess              # Blocks all direct HTTP access (Require all denied)
+│   └── views/                 # Auto-compiled Blade cache
+├── backups/
+│   └── .htaccess              # Blocks all direct HTTP access (Require all denied)
+└── uploads/
+    └── avatars/               # User-uploaded profile photos (JPG/PNG/WEBP, max 2 MB, gitignored)
 ```
 
 ---
 
-## 3. User Role Hierarchy Tree (RBAC)
+## 3. User Role Hierarchy Tree (3-Level RBAC)
 
-Access control is enforced in SQL by `RBAC::scopeSql($ownerColumn)` and on record actions by `RBAC::canAccessOwner($ownerId)`:
+Enforced at both the **SQL query level** (`RBAC::scopeSql($ownerColumn)`) and **record action level** (`RBAC::canAccessOwner($ownerId)`):
 
 ```text
 Level 1: Administrator (`admin`)
   │   • Full visibility across ALL users and ALL records
   │   • Exclusive access to admin/users, admin/settings, admin/backups
+  │   • Admin profile shows org-wide stats & Organization Directory
   │
   └── Level 2: Manager / Team Leader (`manager`)
         │   • Reports to Administrator
         │   • Sees own records + ALL direct Team Members' records (users.manager_id = manager.id)
-        │   • Assigns leads & tasks to their team; tracks team pipeline & performance reports
+        │   • Assigns leads & tasks; tracks team pipeline & performance reports
+        │   • Manager profile shows Team Size, Team Pipeline, Team Won & Team Roster
         │
         └── Level 3: Team Member / Sales Executive (`member`)
               • Reports to Manager
               • Sees and updates only assigned/owned records
-              • Works leads, contacts, deals, calls/meetings, and follow-up tasks
+              • Member profile shows personal Leads, Won Revenue, Tasks & Activities
 ```
 
 ---
 
-## 4. Database & Module Connectivity Tree
+## 4. Database & Module Connectivity Tree (15 InnoDB Tables)
 
 ```text
-users (role, manager_id ──► users.id)
+users (role, manager_id ──► users.id, avatar_path, department, location, bio, theme_mode, notify_email, notify_tasks)
   │
-  ├── leads (lead_source_id ──► lead_sources.id, owner_id ──► users.id)
-  │     └── [Convert Lead] ──► companies + contacts + deals (atomic transaction)
+  ├── leads (lead_source_id ──► lead_sources.id, owner_id ──► users.id, deleted_at)
+  │     └── [Convert Lead Transaction] ──► companies + contacts + deals + activities + notifications
   │
-  ├── companies (owner_id ──► users.id)
-  │     ├── contacts (company_id ──► companies.id, lead_source_id ──► lead_sources.id)
-  │     └── deals (company_id ──► companies.id, contact_id ──► contacts.id, stage_id ──► pipeline_stages.id)
+  ├── companies (owner_id ──► users.id, deleted_at)
+  │     ├── contacts (company_id ──► companies.id, lead_source_id ──► lead_sources.id, deleted_at)
+  │     └── deals (company_id ──► companies.id, contact_id ──► contacts.id, stage_id ──► pipeline_stages.id, deleted_at)
   │
   ├── tasks (assigned_to ──► users.id, polymorphic: related_type + related_id)
-  │     └── [Mark Completed] ──► logs 'task_completed' in activities
+  │     └── [Complete] ──► logs 'task_completed' in activities
   │
   ├── activities (user_id ──► users.id, polymorphic: related_type + related_id)
   │     └── Aggregated in Company Account Timeline (company + its contacts + its deals)
   │
+  ├── notifications (user_id ──► users.id, is_read, link)
   ├── custom_fields ──► custom_field_values (polymorphic: entity_type + entity_id)
   ├── system_settings (key/value CRM config)
-  ├── database_backups (manual/scheduled .sql export history)
-  └── security_logs (login_success, login_failed, logout audit trail)
+  ├── database_backups (pure-PHP .sql export log)
+  └── security_logs (user_id, email, event_type, ip_address, user_agent — powers brute-force throttling)
 ```
 
 ---
 
-## 5. Core Modules Reference (10 Modules)
+## 5. Setup & Quick Start
 
-| # | Module | Route(s) | Controller | Model | View(s) |
-|---|--------|----------|------------|-------|---------|
-| 01 | **Authentication & Security** | `login`, `logout` | `AuthController` | `User` | `views/auth/login.blade.php` |
-| 02 | **Dashboard** | `dashboard` | `DashboardController` | `Lead`, `Task`, `Activity` | `views/user/dashboard.blade.php` |
-| 03 | **Lead Management** | `leads`, `leads/create`, `leads/show`, `leads/edit`, `leads/convert` | `LeadController` | `Lead` | `views/user/leads/*` |
-| 04 | **Contact Management** | `contacts`, `contacts/create`, `contacts/show`, `contacts/edit` | `ContactController` | `Contact` | `views/user/contacts/*` |
-| 05 | **Company Management** | `companies`, `companies/create`, `companies/show`, `companies/edit` | `CompanyController` | `Company` | `views/user/companies/*` |
-| 06 | **Deals & Sales Pipeline** | `deals`, `deals/create`, `deals/show`, `deals/edit`, `deals/move-stage` | `DealController` | `Deal` | `views/user/deals/*` |
-| 07 | **Tasks & Follow-Ups** | `tasks`, `tasks/store`, `tasks/toggle`, `tasks/delete` | `TaskController` | `Task` | `views/user/tasks/index.blade.php` |
-| 08 | **Activities & Timeline** | `activities`, `activities/store` | `ActivityController` | `Activity` | `views/user/activities/index.blade.php` + `components/timeline.blade.php` |
-| 09 | **Reports & Analytics** | `reports` | `ReportController` | Direct PDO aggregates | `views/user/reports/index.blade.php` |
-| 10 | **Admin Panel & Settings** | `admin/users`, `admin/settings`, `admin/backups` | `AdminController` | `User`, `CustomField`, `AdminSettings` | `views/admin/*` |
+1. Place this folder inside your web root (e.g., `c:\xampp\htdocs\crm`).
+2. Copy `config/env.example.php` to `config/env.php` and configure your database host, port (`3306` or `3307`), name (`crm_db`), user, and password.
+3. Import `database/schema.sql` into MySQL (and optionally `database/seed.sql` for local development).
+4. Start **Apache** and **MySQL** and visit `http://localhost/crm/`.
+
+> **Note:** Before deploying to production, remove the temporary quick-login block in `views/auth/login.blade.php` and ensure `APP_DEBUG` is `false` in `config/env.php`.
 
 ---
 
-## 6. Setup & Quick Start (XAMPP)
+## 6. Key Production & Security Features
 
-1. Place this folder at `c:\xampp\htdocs\crm`.
-2. Start **Apache** and **MySQL** in the XAMPP Control Panel.
-3. Verify `DB_PORT` in `config/database.php` matches your MySQL port:
-   - Default in this project: **`3307`** (standard XAMPP MariaDB uses `3306` or `3307`).
-4. Run the one-click installer once:
-   - Browser: `http://localhost/crm/setup.php`
-   - Or CLI: `c:\xampp\php\php.exe setup.php`
-5. Open `http://localhost/crm/` and sign in with any demo account:
-
-| Level | Role | Email | Password |
-|-------|------|-------|----------|
-| Level 1 | Administrator | `admin@crm.local` | `Password@123` |
-| Level 2 | Manager | `manager@crm.local` | `Password@123` |
-| Level 3 | Team Member | `member@crm.local` | `Password@123` |
-
----
-
-## 7. Security Safeguards
-
-- **PDO Prepared Statements** (`ATTR_EMULATE_PREPARES => false`) everywhere.
-- **CSRF Protection** (`@csrf` + `Csrf::verifyOrAbort()`) on every `POST` route and Kanban AJAX call.
-- **Output Escaping** (`{{ $var }}` compiles to `e()` / `htmlspecialchars()`).
-- **Password Hashing** (`password_hash()` / `password_verify()`).
-- **Session Hardening** (`session_regenerate_id(true)`, `httponly`, `samesite=Lax`, `use_strict_mode`).
-- **RBAC Isolation** at both controller and SQL query levels.
-- **Pure-PHP SQL Backups** downloadable directly from **Admin → Backups & Security** without requiring `mysqldump`.
+- **No public installer (`setup.php`)** and **no hardcoded credentials** in source code (`config/env.php` is gitignored).
+- **Brute-Force Login Throttling**: Blocks login for 15 minutes after 5 failed attempts in `security_logs`.
+- **Direct Access Blocked**: `storage/.htaccess` and `backups/.htaccess` deny all direct HTTP requests (`Require all denied`).
+- **PDO Prepared Statements** (`ATTR_EMULATE_PREPARES => false`) on 100% of queries.
+- **CSRF Protection** (`@csrf` + `Csrf::verifyOrAbort()`) on every `POST` form and AJAX endpoint.
+- **Soft Deletes** (`deleted_at`) across Leads, Contacts, Companies, and Deals.
+- **In-App Notifications**, **Global Search**, **CSV Import/Export**, **Reusable Pagination**, **Personal Profile with Avatar Upload**, and **Per-User Night Mode**.

@@ -50,11 +50,6 @@ function route_url(string $path = '', array $query = []): string
     return BASE_URL . '/index.php' . $qs;
 }
 
-function asset_url(string $path): string
-{
-    return BASE_URL . '/assets/' . ltrim($path, '/');
-}
-
 function e(?string $value): string
 {
     return htmlspecialchars((string)($value ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
