@@ -1,0 +1,6 @@
+/storage/views/*
+!/storage/views/.gitkeep
+/backups/*.sql
+!/backups/.gitkeep
+.DS_Store
+Thumbs.db
