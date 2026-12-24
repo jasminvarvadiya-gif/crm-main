@@ -76,6 +76,19 @@ function format_datetime(?string $date): string
 }
 
 /**
+ * Generate a safe avatar URL if the user has uploaded a profile image.
+ */
+function user_avatar_url(?array $user): ?string
+{
+    $path = trim((string)($user['avatar_path'] ?? ''));
+    if ($path === '') {
+        return null;
+    }
+    $clean = ltrim(str_replace('\\', '/', $path), '/');
+    return BASE_URL . '/' . $clean;
+}
+
+/**
  * Return human-readable role label.
  */
 function role_label(string $role): string

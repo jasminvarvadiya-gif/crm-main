@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="{{ ($user['theme_mode'] ?? 'light') === 'dark' ? 'dark' : 'light' }}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -505,6 +505,51 @@
     .alert-success { background: var(--success-soft); border-color: #99f6e4; color: #115e59; }
     .alert-error   { background: var(--danger-soft); border-color: #fecdd3; color: #9f1239; }
 
+    /* ---- Night Mode / Dark Theme (Per-User Persisted) ---- */
+    html[data-theme="dark"] {
+      --bg-canvas: #0b0f19;
+      --bg-surface: #111827;
+      --bg-subtle: #1e293b;
+      --border: #243044;
+      --border-strong: #334155;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --text-faint: #64748b;
+      --primary-soft: rgba(79, 70, 229, 0.22);
+      --primary-border: rgba(129, 140, 248, 0.45);
+      --success-soft: rgba(13, 148, 136, 0.18);
+      --success-text: #5eead4;
+      --warning-soft: rgba(217, 119, 6, 0.18);
+      --warning-text: #fcd34d;
+      --danger-soft: rgba(225, 29, 72, 0.18);
+      --danger-text: #fda4af;
+      --info-soft: rgba(2, 132, 199, 0.18);
+      --info-text: #7dd3fc;
+      --purple-soft: rgba(124, 58, 237, 0.2);
+      --purple-text: #c4b5fd;
+    }
+    html[data-theme="dark"] .crm-topbar { background: rgba(17, 24, 39, 0.88); }
+    html[data-theme="dark"] .sidebar-footer,
+    html[data-theme="dark"] .card-header,
+    html[data-theme="dark"] .filter-bar,
+    html[data-theme="dark"] table.crm-table th { background: #161f31; }
+    html[data-theme="dark"] table.crm-table td { border-bottom-color: #1e293b; }
+    html[data-theme="dark"] table.crm-table tbody tr:hover td { background: #1a2438; }
+    html[data-theme="dark"] .form-control { background: #0f172a; color: #f1f5f9; border-color: #334155; }
+    html[data-theme="dark"] .kanban-col { background: #161f31; }
+    html[data-theme="dark"] .kanban-card { background: #0f172a; border-color: #243044; }
+    html[data-theme="dark"] .kanban-count { background: #1e293b; border-color: #334155; }
+
+    .theme-toggle-btn {
+      width: 34px; height: 34px; border-radius: 8px;
+      display: grid; place-items: center; cursor: pointer;
+      background: var(--bg-surface); border: 1px solid var(--border-strong);
+      color: var(--text-secondary); transition: all 0.15s ease;
+    }
+    .theme-toggle-btn:hover { background: var(--bg-subtle); color: var(--primary); }
+    .avatar-img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
+
     @media (max-width: 1024px) {
       .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -587,6 +632,10 @@
         <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
         Reports &amp; Analytics
       </a>
+      <a class="nav-link {{ ($activeNav ?? '') === 'profile' ? 'active' : '' }}" href="{{ route_url('profile') }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        My Profile
+      </a>
 
       @if (RBAC::isAdmin($user))
         <div class="nav-section">Administration</div>
@@ -606,14 +655,19 @@
     </nav>
 
     <div class="sidebar-footer">
+      @php $navAvatarUrl = user_avatar_url($user); @endphp
       <div class="user-card">
-        <div class="avatar" style="background: linear-gradient(135deg, {{ $user['avatar_color'] ?? '#4f46e5' }}, #0d9488);">
-          {{ strtoupper(substr($user['name'], 0, 2)) }}
-        </div>
-        <div class="user-meta">
+        <a href="{{ route_url('profile') }}" class="avatar" style="background: linear-gradient(135deg, {{ $user['avatar_color'] ?? '#4f46e5' }}, #0d9488); overflow:hidden;" title="Open My Profile">
+          @if ($navAvatarUrl)
+            <img src="{{ $navAvatarUrl }}" alt="{{ $user['name'] }}" class="avatar-img">
+          @else
+            {{ strtoupper(substr($user['name'], 0, 2)) }}
+          @endif
+        </a>
+        <a href="{{ route_url('profile') }}" class="user-meta" style="text-decoration:none;">
           <div class="user-name">{{ $user['name'] }}</div>
           <div class="user-role">{{ role_label($user['role']) }}</div>
-        </div>
+        </a>
         <a href="{{ route_url('logout') }}" class="logout-icon-btn" title="Sign Out" aria-label="Sign Out">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
         </a>
@@ -632,6 +686,10 @@
       </div>
       <div class="topbar-actions">
         @yield('actions')
+        <button type="button" class="theme-toggle-btn" id="themeToggleBtn" data-toggle-url="{{ route_url('profile/theme') }}" title="Toggle Night Mode" aria-label="Toggle Night Mode">
+          <svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
         <a href="{{ route_url('leads/create') }}" class="btn btn-outline btn-sm">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           Lead
@@ -675,6 +733,40 @@
     };
     if (menuBtn) menuBtn.addEventListener('click', toggle);
     if (overlay) overlay.addEventListener('click', toggle);
+
+    // Night Mode / Dark Theme toggle synced with database
+    const themeBtn = document.getElementById('themeToggleBtn');
+    const moonIcon = document.getElementById('themeIconMoon');
+    const sunIcon  = document.getElementById('themeIconSun');
+    const syncThemeIcons = () => {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      if (moonIcon) moonIcon.style.display = isDark ? 'none' : 'block';
+      if (sunIcon)  sunIcon.style.display  = isDark ? 'block' : 'none';
+      const sw = document.getElementById('profileThemeSwitch');
+      if (sw) sw.checked = isDark;
+    };
+    syncThemeIcons();
+    window.syncThemeIcons = syncThemeIcons;
+
+    if (themeBtn) {
+      themeBtn.addEventListener('click', async () => {
+        const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        const next = current === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        syncThemeIcons();
+
+        const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
+        try {
+          await fetch(themeBtn.dataset.toggleUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' },
+            body: new URLSearchParams({ _csrf_token: csrf }).toString(),
+          });
+        } catch (err) {
+          console.error('Failed to persist theme mode', err);
+        }
+      });
+    }
   });
 </script>
 @yield('scripts')

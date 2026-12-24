@@ -2,5 +2,7 @@
 !/storage/views/.gitkeep
 /backups/*.sql
 !/backups/.gitkeep
+/uploads/avatars/*
+!/uploads/avatars/.gitkeep
 .DS_Store
 Thumbs.db
