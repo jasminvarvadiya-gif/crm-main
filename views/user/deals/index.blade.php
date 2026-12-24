@@ -10,38 +10,62 @@
 <style>
   .kanban-board {
     display: flex;
-    gap: 16px;
+    gap: 14px;
     overflow-x: auto;
-    padding-bottom: 12px;
+    padding-bottom: 14px;
     align-items: flex-start;
   }
   .kanban-col {
-    min-width: 270px;
-    width: 270px;
-    background: #e2e8f0;
-    border-radius: var(--radius);
+    min-width: 278px;
+    width: 278px;
+    background: #f1f3f6;
+    border: 1px solid var(--border);
+    border-radius: 12px;
     padding: 10px;
     flex-shrink: 0;
+    transition: background 0.15s, border-color 0.15s;
   }
   .kanban-col-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 4px 6px 10px;
-    font-weight: 700;
-    font-size: 13px;
+    padding: 6px 8px 11px;
+    margin-bottom: 8px;
+    border-bottom: 2px solid var(--stage-color, var(--primary));
   }
-  .kanban-cards { min-height: 80px; display: flex; flex-direction: column; gap: 10px; }
-  .kanban-card {
-    background: #fff;
-    border-radius: 8px;
-    padding: 12px;
+  .kanban-stage-title {
+    display: flex; align-items: center; gap: 7px;
+    font-weight: 700; font-size: 13px; color: var(--text-primary);
+  }
+  .kanban-count {
+    background: #ffffff;
     border: 1px solid var(--border);
-    box-shadow: var(--shadow-sm);
+    border-radius: 999px;
+    padding: 1px 7px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-secondary);
+  }
+  .kanban-cards { min-height: 96px; display: flex; flex-direction: column; gap: 10px; }
+  .kanban-card {
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 13px 14px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-xs);
     cursor: grab;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+  }
+  .kanban-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+    border-color: var(--primary-border);
   }
   .kanban-card:active { cursor: grabbing; }
-  .kanban-col.drag-over { outline: 2px dashed var(--primary); background: #dbeafe; }
+  .kanban-col.drag-over {
+    background: var(--primary-soft);
+    border: 1.5px dashed var(--primary);
+  }
 </style>
 @endsection
 
@@ -57,41 +81,43 @@
             <option value="{{ $pr }}" {{ $filters['priority'] === $pr ? 'selected' : '' }}>{{ ucfirst($pr) }}</option>
           @endforeach
         </select>
-        <button type="submit" class="btn btn-outline">Filter</button>
-        <a href="{{ route_url('deals') }}" class="btn btn-outline">Reset</a>
+        <button type="submit" class="btn btn-outline btn-sm">Filter</button>
+        <a href="{{ route_url('deals') }}" class="btn btn-outline btn-sm">Reset</a>
       </form>
 
       <div class="kanban-board">
         @foreach ($board as $col)
           @php $stage = $col['stage']; @endphp
           <div class="kanban-col" data-stage-id="{{ $stage['id'] }}" data-move-url="{{ route_url('deals/move-stage') }}">
-            <div class="kanban-col-header">
-              <span>
-                <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:{{ $stage['color'] }};margin-right:6px;"></span>
-                {{ $stage['name'] }} ({{ count($col['deals']) }})
+            <div class="kanban-col-header" style="--stage-color: {{ $stage['color'] }};">
+              <div class="kanban-stage-title">
+                <span>{{ $stage['name'] }}</span>
+                <span class="kanban-count">{{ count($col['deals']) }}</span>
+              </div>
+              <span style="font-size:12px;font-weight:700;color:var(--text-secondary);font-variant-numeric:tabular-nums;">
+                {{ format_money($col['total']) }}
               </span>
-              <span style="font-size:12px;color:#475569;">{{ format_money($col['total']) }}</span>
             </div>
             <div class="kanban-cards">
               @foreach ($col['deals'] as $d)
                 <div class="kanban-card" draggable="true" data-deal-id="{{ $d['id'] }}">
-                  <div style="display:flex;justify-content:space-between;gap:6px;align-items:flex-start;">
-                    <a href="{{ route_url('deals/show', ['id' => $d['id']]) }}" style="font-weight:700;color:var(--text-main);">
-                      {{ $d['title'] }}
-                    </a>
+                  <a href="{{ route_url('deals/show', ['id' => $d['id']]) }}" style="font-weight:700;font-size:13.5px;color:var(--text-primary);display:block;line-height:1.35;">
+                    {{ $d['title'] }}
+                  </a>
+                  <div style="font-size:12px;color:var(--text-muted);margin:5px 0 10px;">
+                    {{ $d['company_name'] ?: ($d['contact_name'] ?: 'No account linked') }}
                   </div>
-                  <div style="font-size:12px;color:var(--text-muted);margin:4px 0;">
-                    {{ $d['company_name'] ?: ($d['contact_name'] ?: 'No account') }}
-                  </div>
-                  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
-                    <strong style="color:var(--primary);">{{ format_money($d['value']) }}</strong>
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <strong style="color:var(--primary);font-size:14px;font-variant-numeric:tabular-nums;">{{ format_money($d['value']) }}</strong>
                     <span class="badge badge-{{ $d['priority'] === 'urgent' ? 'danger' : ($d['priority'] === 'high' ? 'warning' : 'gray') }}">
                       {{ ucfirst($d['priority']) }}
                     </span>
                   </div>
-                  <div style="font-size:11.5px;color:var(--text-muted);margin-top:6px;">
-                    Owner: {{ $d['owner_name'] ?? 'Unassigned' }}
-                    @if ($d['expected_close_date']) · Close: {{ format_date($d['expected_close_date']) }} @endif
+                  <div style="font-size:11.5px;color:var(--text-muted);margin-top:9px;padding-top:8px;border-top:1px solid #f1f3f6;display:flex;justify-content:space-between;">
+                    <span>{{ $d['owner_name'] ?? 'Unassigned' }}</span>
+                    @if ($d['expected_close_date'])
+                      <span>{{ format_date($d['expected_close_date'], 'M d') }}</span>
+                    @endif
                   </div>
                 </div>
               @endforeach
@@ -113,7 +139,7 @@
     cards.forEach((card) => {
       card.addEventListener('dragstart', () => {
         draggedCard = card;
-        card.style.opacity = '0.5';
+        card.style.opacity = '0.45';
       });
       card.addEventListener('dragend', () => {
         card.style.opacity = '1';

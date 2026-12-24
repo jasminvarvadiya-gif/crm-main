@@ -5,216 +5,618 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="csrf-token" content="{{ Csrf::token() }}">
   <title>{{ $pageTitle ?? APP_NAME }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
+    /* =====================================================================
+       Social Amplifiers CRM — Studio Light Design System (v3)
+       ===================================================================== */
     :root {
-      --bg-page: #f1f5f9;
-      --bg-card: #ffffff;
-      --bg-sidebar: #0f172a;
-      --bg-sidebar-hover: #1e293b;
-      --border: #e2e8f0;
-      --text-main: #0f172a;
-      --text-muted: #64748b;
-      --text-light: #94a3b8;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --primary-soft: #eff6ff;
-      --success: #10b981;
-      --success-soft: #ecfdf5;
-      --warning: #f59e0b;
+      --bg-canvas: #f6f7f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f3f6;
+      --border: #e6e8ec;
+      --border-strong: #d4d8e0;
+
+      --text-primary: #111827;
+      --text-secondary: #4b5563;
+      --text-muted: #6b7280;
+      --text-faint: #9ca3af;
+
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --primary-border: #c7d2fe;
+
+      --success: #0d9488;
+      --success-soft: #f0fdfa;
+      --success-text: #0f766e;
+
+      --warning: #d97706;
       --warning-soft: #fffbeb;
-      --danger: #ef4444;
-      --danger-soft: #fef2f2;
-      --info: #0ea5e9;
+      --warning-text: #b45309;
+
+      --danger: #e11d48;
+      --danger-soft: #fff1f2;
+      --danger-text: #be123c;
+
+      --info: #0284c7;
       --info-soft: #f0f9ff;
+      --info-text: #0369a1;
+
       --purple: #7c3aed;
       --purple-soft: #f5f3ff;
+      --purple-text: #6d28d9;
+
+      --radius-lg: 14px;
       --radius: 10px;
-      --radius-sm: 6px;
-      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-      --sidebar-w: 256px;
+      --radius-sm: 7px;
+      --shadow-xs: 0 1px 2px rgba(17, 24, 39, 0.04);
+      --shadow-sm: 0 2px 6px rgba(17, 24, 39, 0.05), 0 1px 2px rgba(17, 24, 39, 0.03);
+      --shadow-md: 0 10px 24px rgba(17, 24, 39, 0.08);
+      --sidebar-w: 252px;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     }
+
     *, *::before, *::after { box-sizing: border-box; }
+
     body {
       margin: 0;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      font-size: 14px;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
       line-height: 1.5;
-      color: var(--text-main);
-      background: var(--bg-page);
+      color: var(--text-primary);
+      background: var(--bg-canvas);
+      -webkit-font-smoothing: antialiased;
     }
+
     a { color: var(--primary); text-decoration: none; }
-    a:hover { text-decoration: underline; }
+    a:hover { text-decoration: none; opacity: 0.9; }
+
     .crm-shell { display: flex; min-height: 100vh; }
+
+    /* ---- Crisp Light Studio Sidebar ---- */
     .crm-sidebar {
-      width: var(--sidebar-w); background: var(--bg-sidebar); color: #e2e8f0;
-      display: flex; flex-direction: column; position: fixed; inset: 0 auto 0 0; z-index: 40; transition: transform 0.2s ease;
+      width: var(--sidebar-w);
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 40;
+      transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1);
     }
-    .sidebar-brand { padding: 20px 18px; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; gap: 12px; }
-    .brand-mark {
-      width: 36px; height: 36px; border-radius: 9px; background: linear-gradient(135deg, #2563eb, #0ea5e9);
-      display: grid; place-items: center; font-weight: 800; color: #fff; font-size: 15px; flex-shrink: 0;
+
+    .sidebar-brand {
+      padding: 18px 18px 16px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      border-bottom: 1px solid var(--border);
     }
-    .brand-title { font-weight: 700; font-size: 15px; color: #fff; line-height: 1.2; }
-    .brand-sub { font-size: 11px; color: var(--text-light); }
-    .sidebar-nav { flex: 1; overflow-y: auto; padding: 14px 10px; }
-    .nav-section { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: #64748b; font-weight: 700; padding: 12px 12px 6px; }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      display: block;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+    }
+
+    .brand-text { min-width: 0; }
+    .brand-name {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .brand-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--primary);
+      letter-spacing: 0.02em;
+      margin-top: 2px;
+    }
+    .brand-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 10px 18px;
+    }
+
+    .nav-section {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-faint);
+      padding: 14px 12px 6px;
+    }
+
     .nav-link {
-      display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px;
-      color: #cbd5e1; font-weight: 500; margin-bottom: 2px; transition: background 0.15s, color 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8.5px 11px;
+      border-radius: 8px;
+      color: var(--text-secondary);
+      font-weight: 500;
+      font-size: 13.5px;
+      margin-bottom: 2px;
+      position: relative;
+      transition: background 0.15s ease, color 0.15s ease;
     }
-    .nav-link:hover { background: var(--bg-sidebar-hover); color: #fff; text-decoration: none; }
-    .nav-link.active { background: var(--primary); color: #fff; }
-    .nav-icon { width: 18px; text-align: center; font-size: 14px; opacity: 0.9; }
-    .sidebar-footer { padding: 14px; border-top: 1px solid rgba(255,255,255,0.08); background: rgba(0,0,0,0.18); }
-    .user-pill { display: flex; align-items: center; gap: 10px; }
+
+    .nav-link svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      stroke: currentColor;
+      opacity: 0.78;
+      transition: opacity 0.15s ease;
+    }
+
+    .nav-link:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      opacity: 1;
+    }
+    .nav-link:hover svg { opacity: 1; }
+
+    .nav-link.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .nav-link.active svg { opacity: 1; stroke: var(--primary); }
+    .nav-link.active::before {
+      content: '';
+      position: absolute;
+      left: -10px;
+      top: 7px;
+      bottom: 7px;
+      width: 3px;
+      border-radius: 0 4px 4px 0;
+      background: var(--primary);
+    }
+
+    .sidebar-footer {
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      background: #fafbfc;
+    }
+
+    .user-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-xs);
+    }
+
     .avatar {
-      width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
-      color: #fff; font-weight: 700; font-size: 13px; flex-shrink: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 12px;
+      flex-shrink: 0;
+      letter-spacing: 0.02em;
     }
+
     .user-meta { min-width: 0; flex: 1; }
-    .user-name { font-weight: 600; font-size: 13px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .user-role { font-size: 11px; color: #94a3b8; }
-    .crm-main { flex: 1; margin-left: var(--sidebar-w); display: flex; flex-direction: column; min-width: 0; }
-    .crm-topbar {
-      background: var(--bg-card); border-bottom: 1px solid var(--border); padding: 12px 24px;
-      display: flex; align-items: center; justify-content: space-between; gap: 16px; position: sticky; top: 0; z-index: 30;
+    .user-name {
+      font-weight: 700;
+      font-size: 12.5px;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .topbar-left { display: flex; align-items: center; gap: 12px; }
-    .page-heading { margin: 0; font-size: 18px; font-weight: 700; color: var(--text-main); }
-    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .mobile-menu-btn { display: none; background: none; border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; cursor: pointer; font-size: 16px; }
-    .crm-content { padding: 24px; max-width: 1440px; width: 100%; margin: 0 auto; }
-    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-sm); margin-bottom: 20px; }
-    .card-header { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-    .card-title { margin: 0; font-size: 15px; font-weight: 700; }
-    .card-body { padding: 18px; }
+    .user-role {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .logout-icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .logout-icon-btn:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #fecdd3;
+      opacity: 1;
+    }
+
+    /* ---- Main Column ---- */
+    .crm-main {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .crm-topbar {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .page-heading {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .role-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .mobile-menu-btn {
+      display: none;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 9px;
+      cursor: pointer;
+      color: var(--text-primary);
+    }
+
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.35);
+      backdrop-filter: blur(2px);
+      z-index: 35;
+    }
+
+    .crm-content {
+      padding: 24px 28px 36px;
+      max-width: 1460px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* ---- Cards & Grids ---- */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-xs);
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 15px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: #ffffff;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+    .card-body { padding: 20px; }
+
     .grid { display: grid; gap: 18px; }
     .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    /* ---- Buttons ---- */
     .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 14px;
-      border-radius: var(--radius-sm); font-size: 13px; font-weight: 600; border: 1px solid transparent;
-      cursor: pointer; transition: all 0.15s; text-decoration: none; line-height: 1.3;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+      line-height: 1.25;
+      white-space: nowrap;
     }
-    .btn:hover { text-decoration: none; }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-hover); }
+    .btn svg { width: 14px; height: 14px; }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 1px 2px rgba(79, 70, 229, 0.25);
+    }
+    .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); opacity: 1; }
     .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover { background: #0f766e; opacity: 1; }
     .btn-danger { background: var(--danger); color: #fff; }
-    .btn-outline { background: #fff; border-color: var(--border); color: var(--text-main); }
-    .btn-outline:hover { background: #f8fafc; }
-    .btn-sm { padding: 5px 10px; font-size: 12px; }
-    .table-wrap { overflow-x: auto; }
-    table.crm-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-    table.crm-table th {
-      text-align: left; padding: 10px 14px; font-size: 11.5px; text-transform: uppercase;
-      letter-spacing: 0.04em; color: var(--text-muted); background: #f8fafc; border-bottom: 1px solid var(--border); white-space: nowrap;
+    .btn-danger:hover { background: #be123c; opacity: 1; }
+    .btn-outline {
+      background: var(--bg-surface);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-xs);
     }
-    table.crm-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
-    table.crm-table tr:hover td { background: #f8fafc; }
-    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+    .btn-outline:hover { background: var(--bg-subtle); border-color: #c1c7d2; opacity: 1; }
+    .btn-sm { padding: 6px 11px; font-size: 12px; }
+
+    /* ---- Tables ---- */
+    .table-wrap { overflow-x: auto; }
+    table.crm-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+    table.crm-table th {
+      text-align: left;
+      padding: 11px 16px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      background: #f9fafb;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    table.crm-table td {
+      padding: 13px 16px;
+      border-bottom: 1px solid #f1f3f6;
+      vertical-align: middle;
+      color: var(--text-secondary);
+    }
+    table.crm-table td strong { color: var(--text-primary); }
+    table.crm-table tbody tr { transition: background 0.12s ease; }
+    table.crm-table tbody tr:hover td { background: #fafbff; }
+    table.crm-table tbody tr:last-child td { border-bottom: none; }
+
+    /* ---- Badges ---- */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      letter-spacing: 0.01em;
+    }
     .badge-primary { background: var(--primary-soft); color: var(--primary); }
-    .badge-success { background: var(--success-soft); color: #047857; }
-    .badge-warning { background: var(--warning-soft); color: #b45309; }
-    .badge-danger  { background: var(--danger-soft); color: #b91c1c; }
-    .badge-info    { background: var(--info-soft); color: #0369a1; }
-    .badge-purple  { background: var(--purple-soft); color: var(--purple); }
-    .badge-gray    { background: #f1f5f9; color: #475569; }
+    .badge-success { background: var(--success-soft); color: var(--success-text); }
+    .badge-warning { background: var(--warning-soft); color: var(--warning-text); }
+    .badge-danger  { background: var(--danger-soft); color: var(--danger-text); }
+    .badge-info    { background: var(--info-soft); color: var(--info-text); }
+    .badge-purple  { background: var(--purple-soft); color: var(--purple-text); }
+    .badge-gray    { background: var(--bg-subtle); color: var(--text-secondary); }
+
+    /* ---- Forms ---- */
     .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
     .form-group { margin-bottom: 14px; }
     .form-group.full { grid-column: 1 / -1; }
-    .form-label { display: block; font-size: 12.5px; font-weight: 600; color: #334155; margin-bottom: 5px; }
+    .form-label { display: block; font-size: 12px; font-weight: 600; color: #374151; margin-bottom: 6px; }
     .form-control {
-      width: 100%; padding: 8px 11px; border: 1px solid #cbd5e1; border-radius: var(--radius-sm);
-      font-size: 13.5px; font-family: inherit; background: #fff; color: var(--text-main);
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text-primary);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
-    .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
-    .filter-bar .form-control { width: auto; min-width: 170px; }
-    .alert { padding: 12px 16px; border-radius: var(--radius-sm); margin-bottom: 16px; font-weight: 500; border: 1px solid transparent; }
-    .alert-success { background: var(--success-soft); border-color: #a7f3d0; color: #065f46; }
-    .alert-error   { background: var(--danger-soft); border-color: #fecaca; color: #991b1b; }
-    @media (max-width: 960px) {
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 18px;
+      padding: 12px;
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .filter-bar .form-control { width: auto; min-width: 165px; padding: 7px 11px; }
+
+    /* ---- Alerts ---- */
+    .alert {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      margin-bottom: 18px;
+      font-weight: 500;
+      font-size: 13px;
+      border: 1px solid transparent;
+    }
+    .alert-success { background: var(--success-soft); border-color: #99f6e4; color: #115e59; }
+    .alert-error   { background: var(--danger-soft); border-color: #fecdd3; color: #9f1239; }
+
+    @media (max-width: 1024px) {
       .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
-    @media (max-width: 768px) {
-      .crm-sidebar { transform: translateX(-100%); }
+    @media (max-width: 820px) {
+      .crm-sidebar { transform: translateX(-100%); box-shadow: var(--shadow-md); }
       .crm-sidebar.open { transform: translateX(0); }
+      .sidebar-overlay.open { display: block; }
       .crm-main { margin-left: 0; }
+      .crm-topbar { padding: 12px 16px; }
+      .crm-content { padding: 18px 16px 28px; }
       .mobile-menu-btn { display: inline-flex; }
+      .role-chip { display: none; }
       .grid-2, .grid-3, .grid-4, .form-grid { grid-template-columns: 1fr; }
     }
   </style>
   @yield('styles')
 </head>
 <body>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
 <div class="crm-shell">
   <aside class="crm-sidebar" id="crmSidebar">
     <div class="sidebar-brand">
-      <div class="brand-mark">SA</div>
-      <div>
-        <div class="brand-title">Social Amplifiers</div>
-        <div class="brand-sub">CRM Platform v{{ APP_VERSION }}</div>
+      <!-- Custom Geometric Brand Logo -->
+      <svg class="brand-logo" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Social Amplifiers CRM">
+        <defs>
+          <linearGradient id="saGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#4f46e5"/>
+            <stop offset="100%" stop-color="#0d9488"/>
+          </linearGradient>
+        </defs>
+        <rect width="40" height="40" rx="10" fill="url(#saGrad)"/>
+        <rect x="9" y="21" width="5" height="10" rx="2.5" fill="#ffffff" fill-opacity="0.72"/>
+        <rect x="17.5" y="15" width="5" height="16" rx="2.5" fill="#ffffff" fill-opacity="0.9"/>
+        <rect x="26" y="9" width="5" height="22" rx="2.5" fill="#ffffff"/>
+        <circle cx="11.5" cy="15.5" r="2.5" fill="#99f6e4"/>
+        <path d="M13.8 14.2L19 10.6" stroke="#99f6e4" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+      <div class="brand-text">
+        <div class="brand-name">AmplifyCRM</div>
+        <div class="brand-tag"><span class="brand-dot"></span> Social Amplifiers</div>
       </div>
     </div>
 
     <nav class="sidebar-nav">
       <div class="nav-section">Workspace</div>
       <a class="nav-link {{ ($activeNav ?? '') === 'dashboard' ? 'active' : '' }}" href="{{ route_url('dashboard') }}">
-        <span class="nav-icon">&#9635;</span> Dashboard
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+        Dashboard
       </a>
 
       <div class="nav-section">Sales &amp; Customers</div>
       <a class="nav-link {{ ($activeNav ?? '') === 'leads' ? 'active' : '' }}" href="{{ route_url('leads') }}">
-        <span class="nav-icon">&#9733;</span> Leads
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        Leads
       </a>
       <a class="nav-link {{ ($activeNav ?? '') === 'companies' ? 'active' : '' }}" href="{{ route_url('companies') }}">
-        <span class="nav-icon">&#9962;</span> Companies
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01"/><path d="M9 12v.01"/><path d="M9 15v.01"/><path d="M9 18v.01"/></svg>
+        Companies
       </a>
       <a class="nav-link {{ ($activeNav ?? '') === 'contacts' ? 'active' : '' }}" href="{{ route_url('contacts') }}">
-        <span class="nav-icon">&#9786;</span> Contacts
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Contacts
       </a>
       <a class="nav-link {{ ($activeNav ?? '') === 'deals' ? 'active' : '' }}" href="{{ route_url('deals') }}">
-        <span class="nav-icon">&#9670;</span> Deals &amp; Pipeline
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v4H3z" opacity=".2"/><rect x="3" y="3" width="5" height="18" rx="1.5"/><rect x="10" y="3" width="5" height="12" rx="1.5"/><rect x="17" y="3" width="4" height="16" rx="1.5"/></svg>
+        Deals &amp; Pipeline
       </a>
 
       <div class="nav-section">Execution &amp; Insights</div>
       <a class="nav-link {{ ($activeNav ?? '') === 'tasks' ? 'active' : '' }}" href="{{ route_url('tasks') }}">
-        <span class="nav-icon">&#10003;</span> Tasks &amp; Follow-Ups
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        Tasks &amp; Follow-Ups
       </a>
       <a class="nav-link {{ ($activeNav ?? '') === 'activities' ? 'active' : '' }}" href="{{ route_url('activities') }}">
-        <span class="nav-icon">&#9201;</span> Activities Timeline
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Activities Timeline
       </a>
       <a class="nav-link {{ ($activeNav ?? '') === 'reports' ? 'active' : '' }}" href="{{ route_url('reports') }}">
-        <span class="nav-icon">&#9783;</span> Reports &amp; Analytics
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Reports &amp; Analytics
       </a>
 
       @if (RBAC::isAdmin($user))
-        <div class="nav-section">Level 1 · Administration</div>
+        <div class="nav-section">Administration</div>
         <a class="nav-link {{ ($activeNav ?? '') === 'admin_users' ? 'active' : '' }}" href="{{ route_url('admin/users') }}">
-          <span class="nav-icon">&#9881;</span> Users &amp; Hierarchy
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Users &amp; Hierarchy
         </a>
         <a class="nav-link {{ ($activeNav ?? '') === 'admin_settings' ? 'active' : '' }}" href="{{ route_url('admin/settings') }}">
-          <span class="nav-icon">&#9874;</span> Settings &amp; Fields
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Settings &amp; Fields
         </a>
         <a class="nav-link {{ ($activeNav ?? '') === 'admin_backups' ? 'active' : '' }}" href="{{ route_url('admin/backups') }}">
-          <span class="nav-icon">&#9729;</span> Backups &amp; Security
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+          Backups &amp; Security
         </a>
       @endif
     </nav>
 
     <div class="sidebar-footer">
-      <div class="user-pill">
-        <div class="avatar" style="background: {{ $user['avatar_color'] ?? '#2563eb' }}">
+      <div class="user-card">
+        <div class="avatar" style="background: linear-gradient(135deg, {{ $user['avatar_color'] ?? '#4f46e5' }}, #0d9488);">
           {{ strtoupper(substr($user['name'], 0, 2)) }}
         </div>
         <div class="user-meta">
           <div class="user-name">{{ $user['name'] }}</div>
           <div class="user-role">{{ role_label($user['role']) }}</div>
         </div>
-        <a href="{{ route_url('logout') }}" class="btn btn-sm btn-outline" style="padding:4px 8px;" title="Sign Out">Exit</a>
+        <a href="{{ route_url('logout') }}" class="logout-icon-btn" title="Sign Out" aria-label="Sign Out">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </a>
       </div>
     </div>
   </aside>
@@ -222,13 +624,22 @@
   <main class="crm-main">
     <header class="crm-topbar">
       <div class="topbar-left">
-        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn">&#9776;</button>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
         <h1 class="page-heading">@yield('heading', 'CRM Workspace')</h1>
+        <span class="role-chip">{{ role_label($user['role']) }}</span>
       </div>
       <div class="topbar-actions">
         @yield('actions')
-        <a href="{{ route_url('leads/create') }}" class="btn btn-outline btn-sm">+ Lead</a>
-        <a href="{{ route_url('deals/create') }}" class="btn btn-primary btn-sm">+ Deal</a>
+        <a href="{{ route_url('leads/create') }}" class="btn btn-outline btn-sm">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Lead
+        </a>
+        <a href="{{ route_url('deals/create') }}" class="btn btn-primary btn-sm">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Deal
+        </a>
       </div>
     </header>
 
@@ -236,7 +647,14 @@
       @if (!empty($flash))
         @foreach ($flash as $type => $messages)
           @foreach ($messages as $msg)
-            <div class="alert alert-{{ $type === 'error' ? 'error' : 'success' }}">{{ $msg }}</div>
+            <div class="alert alert-{{ $type === 'error' ? 'error' : 'success' }}">
+              @if ($type === 'error')
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              @else
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              @endif
+              <span>{{ $msg }}</span>
+            </div>
           @endforeach
         @endforeach
       @endif
@@ -250,9 +668,13 @@
   document.addEventListener('DOMContentLoaded', () => {
     const menuBtn = document.getElementById('mobileMenuBtn');
     const sidebar = document.getElementById('crmSidebar');
-    if (menuBtn && sidebar) {
-      menuBtn.addEventListener('click', () => sidebar.classList.toggle('open'));
-    }
+    const overlay = document.getElementById('sidebarOverlay');
+    const toggle = () => {
+      sidebar?.classList.toggle('open');
+      overlay?.classList.toggle('open');
+    };
+    if (menuBtn) menuBtn.addEventListener('click', toggle);
+    if (overlay) overlay.addEventListener('click', toggle);
   });
 </script>
 @yield('scripts')
