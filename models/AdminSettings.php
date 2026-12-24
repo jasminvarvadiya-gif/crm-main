@@ -110,6 +110,9 @@ final class AdminSettings extends BaseModel
 
         $tables = $pdo->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN);
         foreach ($tables as $table) {
+            if (!preg_match('/^[a-zA-Z0-9_]+$/', (string)$table)) {
+                continue;
+            }
             $createRow = $pdo->query("SHOW CREATE TABLE `{$table}`")->fetch(PDO::FETCH_ASSOC);
             $createSql = $createRow['Create Table'] ?? '';
             $sqlDump .= "DROP TABLE IF EXISTS `{$table}`;\n{$createSql};\n\n";

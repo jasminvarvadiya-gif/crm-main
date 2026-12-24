@@ -15,6 +15,7 @@ require_once __DIR__ . '/core/Response.php';
 require_once __DIR__ . '/core/Blade.php';
 require_once __DIR__ . '/core/Auth.php';
 require_once __DIR__ . '/core/RBAC.php';
+require_once __DIR__ . '/core/Firewall.php';
 
 // Models
 require_once __DIR__ . '/models/BaseModel.php';
@@ -46,6 +47,7 @@ require_once __DIR__ . '/controllers/SearchController.php';
 require_once __DIR__ . '/controllers/NotificationController.php';
 
 Auth::startSession();
+Firewall::enforce();
 
 $route = trim((string)($_GET['r'] ?? ''), '/');
 if ($route === '') {

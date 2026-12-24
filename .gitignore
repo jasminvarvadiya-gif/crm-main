@@ -1,6 +1,7 @@
 /config/env.php
 /storage/views/*
 !/storage/views/.gitkeep
+/storage/ratelimit/*
 /backups/*.sql
 !/backups/.gitkeep
 /uploads/avatars/*

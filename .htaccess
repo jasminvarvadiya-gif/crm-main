@@ -1,8 +1,39 @@
 Options -Indexes
+ServerSignature Off
+
+# Block direct access to hidden/sensitive files (env.php, .sql, .git, .log, .json)
+<FilesMatch "(^\.|env\.php$|\.sql$|\.log$|\.bak$|\.ini$|\.json$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
+
+    # Block HTTP TRACE / TRACK / DELETE / PUT methods
+    RewriteCond %{REQUEST_METHOD} ^(TRACE|TRACK|DELETE|PUT|PATCH) [NC]
+    RewriteRule .* - [F,L]
+
+    # Block blatant SQLi / XSS / Traversal in Query String
+    RewriteCond %{QUERY_STRING} (union.*select|information_schema|load_file|into\s+outfile|benchmark\(|sleep\() [NC,OR]
+    RewriteCond %{QUERY_STRING} (<script|%3Cscript|javascript:|onerror=|onload=) [NC,OR]
+    RewriteCond %{QUERY_STRING} (\.\./|\.\.\\|%2e%2e|%00) [NC]
+    RewriteRule .* - [F,L]
+
+    # Clean URL rewrite to Front Controller
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteRule ^(.*)$ index.php?r=$1 [QSA,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header always set X-Frame-Options "DENY"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always unset X-Powered-By
 </IfModule>
