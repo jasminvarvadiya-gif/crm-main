@@ -29,7 +29,8 @@ final class Blade
         }
 
         $compiledFile = CACHE_PATH . DIRECTORY_SEPARATOR . md5($viewFile) . '.php';
-        if (!is_file($compiledFile) || filemtime($compiledFile) < filemtime($viewFile)) {
+        $latestMod = max(filemtime($viewFile), filemtime(__FILE__));
+        if (!is_file($compiledFile) || filemtime($compiledFile) < $latestMod) {
             $source = file_get_contents($viewFile);
             $compiled = self::compile($source);
             file_put_contents($compiledFile, $compiled);
@@ -84,17 +85,20 @@ final class Blade
         // Strip Blade comments {{-- ... --}}
         $code = preg_replace('/\{\{--.*?--\}\}/s', '', $code);
 
+        // Balanced parenthesis pattern (supports multi-line & nested calls)
+        $paren = '((?:[^()]+|\((?-1)\))*)';
+
         // @extends('layouts.app')
-        $code = preg_replace('/@extends\s*\(\s*[\'"](.+?)[\'"]\s*\)/', '<?php $__parentLayout = \'$1\'; ?>', $code);
+        $code = preg_replace('/@extends\s*\(\s*[\'"]([^\'"]+)[\'"]\s*\)/', '<?php $__parentLayout = \'$1\'; ?>', $code);
 
         // @section('name', 'inline value') or @section('name')
-        $code = preg_replace('/@section\s*\(\s*[\'"](.+?)[\'"]\s*,\s*(.+?)\s*\)/', '<?php Blade::startSection(\'$1\'); echo $2; Blade::endSection(); ?>', $code);
-        $code = preg_replace('/@section\s*\(\s*[\'"](.+?)[\'"]\s*\)/', '<?php Blade::startSection(\'$1\'); ?>', $code);
+        $code = preg_replace('/@section\s*\(\s*[\'"]([^\'"]+)[\'"]\s*,\s*' . $paren . '\s*\)/s', '<?php Blade::startSection(\'$1\'); echo $2; Blade::endSection(); ?>', $code);
+        $code = preg_replace('/@section\s*\(\s*[\'"]([^\'"]+)[\'"]\s*\)/', '<?php Blade::startSection(\'$1\'); ?>', $code);
         $code = preg_replace('/@endsection\b/', '<?php Blade::endSection(); ?>', $code);
 
         // @yield('name') or @yield('name', 'default')
         $code = preg_replace_callback(
-            '/@yield\s*\(\s*[\'"](.+?)[\'"]\s*(?:,\s*(.+?))?\s*\)/',
+            '/@yield\s*\(\s*[\'"]([^\'"]+)[\'"]\s*(?:,\s*' . $paren . ')?\s*\)/s',
             static function (array $m): string {
                 $default = isset($m[2]) && trim($m[2]) !== '' ? $m[2] : "''";
                 return "<?= Blade::yieldSection('{$m[1]}', {$default}) ?>";
@@ -104,7 +108,7 @@ final class Blade
 
         // @include('partial') or @include('partial', ['a' => $b])
         $code = preg_replace_callback(
-            '/@include\s*\(\s*[\'"](.+?)[\'"]\s*(?:,\s*(.+?))?\s*\)/',
+            '/@include\s*\(\s*[\'"]([^\'"]+)[\'"]\s*(?:,\s*' . $paren . ')?\s*\)/s',
             static function (array $m): string {
                 $vars = isset($m[2]) && trim($m[2]) !== '' ? $m[2] : '[]';
                 return "<?= Blade::includePartial('{$m[1]}', array_merge(get_defined_vars(), {$vars})) ?>";
@@ -116,7 +120,6 @@ final class Blade
         $code = preg_replace('/@csrf\b/', '<?= Csrf::field() ?>', $code);
 
         // Control structures (supports both block and inline directives with nested parens)
-        $paren = '((?:[^()]+|\((?-1)\))*)';
         $code = preg_replace('/@if\s*\(' . $paren . '\)/', '<?php if ($1): ?>', $code);
         $code = preg_replace('/@elseif\s*\(' . $paren . '\)/', '<?php elseif ($1): ?>', $code);
         $code = preg_replace('/@else\b/', '<?php else: ?>', $code);
