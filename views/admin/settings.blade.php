@@ -35,7 +35,36 @@
               <input type="number" name="session_timeout_minutes" class="form-control" value="{{ $settings['session_timeout_minutes'] ?? '120' }}">
             </div>
           </div>
-          <button type="submit" class="btn btn-primary">Save Settings</button>
+          <div class="form-group" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
+            <label class="form-label">Project-Wide Color Theme</label>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:6px;">
+              @php
+                $activeTheme = $settings['project_color_theme'] ?? 'role';
+                $themes = [
+                  'role'    => ['Auto by Role', 'linear-gradient(135deg,#f59e0b,#0ea5e9,#10b981)'],
+                  'emerald' => ['Emerald', '#0f4c45'],
+                  'indigo'  => ['Indigo', '#4f46e5'],
+                  'ocean'   => ['Ocean Blue', '#1d4ed8'],
+                  'amber'   => ['Amber Gold', '#b45309'],
+                  'rose'    => ['Rose', '#be123c'],
+                  'violet'  => ['Violet', '#6d28d9'],
+                  'custom'  => ['Custom Hex', $settings['custom_primary_color'] ?? '#0f4c45'],
+                ];
+              @endphp
+              @foreach ($themes as $key => $info)
+                <label style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1.5px solid {{ $activeTheme === $key ? 'var(--primary)' : 'var(--border)' }};border-radius:9px;cursor:pointer;background:{{ $activeTheme === $key ? 'var(--primary-soft)' : 'var(--bg-surface)' }};font-size:12.5px;font-weight:600;">
+                  <input type="radio" name="project_color_theme" value="{{ $key }}" {{ $activeTheme === $key ? 'checked' : '' }} style="margin:0;">
+                  <span style="width:14px;height:14px;border-radius:4px;background:{{ $info[1] }};flex-shrink:0;"></span>
+                  <span>{{ $info[0] }}</span>
+                </label>
+              @endforeach
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;margin-top:10px;">
+              <label class="form-label" style="margin:0;">Custom Color:</label>
+              <input type="color" name="custom_primary_color" value="{{ $settings['custom_primary_color'] ?? '#0f4c45' }}" style="height:34px;width:48px;border:1px solid var(--border);border-radius:6px;cursor:pointer;">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="margin-top:10px;">Save Settings</button>
         </form>
       </div>
     </div>

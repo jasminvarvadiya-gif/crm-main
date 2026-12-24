@@ -5,47 +5,55 @@
 @section('styles')
 <style>
   .hero-strip {
-    background: linear-gradient(120deg, #111827 0%, #1e1b4b 58%, #134e4a 100%);
-    color: #fff;
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
-    padding: 22px 26px;
+    padding: 20px 24px;
     margin-bottom: 20px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 18px;
     flex-wrap: wrap;
-    box-shadow: var(--shadow-sm);
+    box-shadow: var(--shadow-xs);
+    position: relative;
+    overflow: hidden;
   }
-  .hero-title { margin: 0 0 4px; font-size: 20px; font-weight: 800; letter-spacing: -0.025em; }
-  .hero-sub { margin: 0; font-size: 13px; color: #cbd5e1; }
+  .hero-strip::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0; width: 4px;
+    background: linear-gradient(180deg, var(--accent, #10b981), var(--primary, #0f4c45));
+  }
+  .hero-title { margin: 0 0 3px; font-size: 21px; font-weight: 800; letter-spacing: -0.025em; color: var(--text-primary); }
+  .hero-sub { margin: 0; font-size: 13px; color: var(--text-muted); }
   .hero-actions { display: flex; gap: 8px; flex-wrap: wrap; }
   .hero-btn {
-    padding: 8px 13px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
-    background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.16);
+    padding: 8px 14px; border-radius: 9px; font-size: 12.5px; font-weight: 600;
+    background: var(--bg-subtle); color: var(--text-primary); border: 1px solid var(--border);
     transition: all 0.15s ease;
   }
-  .hero-btn:hover { background: rgba(255,255,255,0.18); opacity: 1; }
+  .hero-btn:hover { background: var(--primary); color: #fff; border-color: var(--primary); opacity: 1; }
 
   .kpi-card {
     background: var(--bg-surface);
     border: 1px solid var(--border);
+    border-top: 3px solid var(--kpi-accent, var(--primary));
     border-radius: var(--radius-lg);
     padding: 18px 20px;
     box-shadow: var(--shadow-xs);
     transition: transform 0.15s ease, box-shadow 0.15s ease;
-    position: relative;
-    overflow: hidden;
   }
   .kpi-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
   .kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .kpi-label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+  .kpi-label { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
   .kpi-icon {
-    width: 34px; height: 34px; border-radius: 9px;
+    width: 36px; height: 36px; border-radius: 10px;
     display: grid; place-items: center; flex-shrink: 0;
   }
   .kpi-value {
-    font-size: 26px; font-weight: 800; letter-spacing: -0.03em;
+    font-size: 28px; font-weight: 800; letter-spacing: -0.03em;
     margin: 10px 0 3px; color: var(--text-primary);
     font-variant-numeric: tabular-nums;
   }
@@ -94,7 +102,7 @@
   </div>
 
   <div class="grid grid-4" style="margin-bottom:20px;">
-    <div class="kpi-card">
+    <div class="kpi-card" style="--kpi-accent:#0f4c45;">
       <div class="kpi-top">
         <span class="kpi-label">Active Leads</span>
         <span class="kpi-icon" style="background:var(--primary-soft);color:var(--primary);">
@@ -105,7 +113,7 @@
       <div class="kpi-sub">In intake &amp; qualification</div>
     </div>
 
-    <div class="kpi-card">
+    <div class="kpi-card" style="--kpi-accent:#0284c7;">
       <div class="kpi-top">
         <span class="kpi-label">Open Pipeline</span>
         <span class="kpi-icon" style="background:var(--info-soft);color:var(--info);">
@@ -116,7 +124,7 @@
       <div class="kpi-sub">{{ $kpis['open_deals'] }} active opportunities</div>
     </div>
 
-    <div class="kpi-card">
+    <div class="kpi-card" style="--kpi-accent:#10b981;">
       <div class="kpi-top">
         <span class="kpi-label">Closed Won Revenue</span>
         <span class="kpi-icon" style="background:var(--success-soft);color:var(--success);">
@@ -127,7 +135,7 @@
       <div class="kpi-sub">{{ $kpis['won_deals'] }} deals won</div>
     </div>
 
-    <div class="kpi-card">
+    <div class="kpi-card" style="--kpi-accent:{{ $kpis['overdue_tasks'] > 0 ? '#dc2626' : '#d97706' }};">
       <div class="kpi-top">
         <span class="kpi-label">Overdue Follow-Ups</span>
         <span class="kpi-icon" style="background:{{ $kpis['overdue_tasks'] > 0 ? 'var(--danger-soft)' : 'var(--bg-subtle)' }};color:{{ $kpis['overdue_tasks'] > 0 ? 'var(--danger)' : 'var(--text-muted)' }};">

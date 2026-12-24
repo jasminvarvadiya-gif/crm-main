@@ -289,6 +289,40 @@
               </label>
             </div>
 
+            <div class="pref-row" style="flex-direction:column;align-items:stretch;gap:10px;">
+              <div>
+                <div class="pref-title">My Personal Color Theme</div>
+                <div class="pref-desc">Applies <strong>only to your account</strong> — other users keep their own chosen color.</div>
+              </div>
+              @php
+                $myColor = $user['theme_color'] ?? 'auto';
+                $myHex   = $user['custom_color'] ?? '#0f4c45';
+                $swatches = [
+                  'auto'    => ['Default', 'linear-gradient(135deg,#f59e0b,#0ea5e9,#10b981)'],
+                  'emerald' => ['Emerald', '#0f4c45'],
+                  'indigo'  => ['Indigo', '#4f46e5'],
+                  'ocean'   => ['Ocean', '#1d4ed8'],
+                  'amber'   => ['Amber', '#b45309'],
+                  'rose'    => ['Rose', '#be123c'],
+                  'violet'  => ['Violet', '#6d28d9'],
+                  'custom'  => ['Custom', $myHex],
+                ];
+              @endphp
+              <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:7px;">
+                @foreach ($swatches as $sk => $sv)
+                  <label class="theme-swatch-opt" style="display:flex;align-items:center;gap:7px;padding:7px 9px;border:1.5px solid {{ $myColor === $sk ? 'var(--primary)' : 'var(--border)' }};border-radius:9px;cursor:pointer;background:{{ $myColor === $sk ? 'var(--primary-soft)' : 'var(--bg-canvas)' }};font-size:12px;font-weight:600;">
+                    <input type="radio" name="theme_color" value="{{ $sk }}" class="personal-color-radio" {{ $myColor === $sk ? 'checked' : '' }} style="margin:0;">
+                    <span style="width:13px;height:13px;border-radius:4px;background:{{ $sv[1] }};flex-shrink:0;"></span>
+                    <span>{{ $sv[0] }}</span>
+                  </label>
+                @endforeach
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span style="font-size:12px;color:var(--text-muted);font-weight:600;">Custom Color:</span>
+                <input type="color" name="custom_color" id="personalCustomHex" value="{{ $myHex }}" style="height:32px;width:44px;border:1px solid var(--border);border-radius:6px;cursor:pointer;">
+              </div>
+            </div>
+
             <div class="pref-row">
               <div>
                 <div class="pref-title">Email Notifications</div>
@@ -389,6 +423,43 @@
         modeInput.value = next;
         document.documentElement.setAttribute('data-theme', next);
         if (window.syncThemeIcons) window.syncThemeIcons();
+      });
+    }
+
+    // Live Personal Color Theme preview
+    document.querySelectorAll('.personal-color-radio').forEach((radio) => {
+      radio.addEventListener('change', () => {
+        const val = radio.value;
+        document.documentElement.setAttribute('data-project-theme', val === 'auto' ? 'role' : val);
+        if (val === 'custom') {
+          const hex = document.getElementById('personalCustomHex')?.value || '#0f4c45';
+          const root = document.documentElement.style;
+          root.setProperty('--primary', hex);
+          root.setProperty('--primary-hover', hex);
+          root.setProperty('--accent', hex);
+          root.setProperty('--primary-soft', hex + '1a');
+          root.setProperty('--primary-border', hex + '55');
+          root.setProperty('--accent-glow', hex + '33');
+        } else {
+          ['--primary','--primary-hover','--accent','--primary-soft','--primary-border','--accent-glow']
+            .forEach((p) => document.documentElement.style.removeProperty(p));
+        }
+      });
+    });
+    const customHex = document.getElementById('personalCustomHex');
+    if (customHex) {
+      customHex.addEventListener('input', () => {
+        const customRadio = document.querySelector('.personal-color-radio[value="custom"]');
+        if (customRadio) customRadio.checked = true;
+        document.documentElement.setAttribute('data-project-theme', 'custom');
+        const hex = customHex.value;
+        const root = document.documentElement.style;
+        root.setProperty('--primary', hex);
+        root.setProperty('--primary-hover', hex);
+        root.setProperty('--accent', hex);
+        root.setProperty('--primary-soft', hex + '1a');
+        root.setProperty('--primary-border', hex + '55');
+        root.setProperty('--accent-glow', hex + '33');
       });
     }
 

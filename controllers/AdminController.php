@@ -107,7 +107,7 @@ final class AdminController
         RBAC::requireAdmin();
         Csrf::verifyOrAbort();
 
-        $keys = ['company_name', 'currency_symbol', 'currency_code', 'backup_frequency', 'backup_retention_days', 'session_timeout_minutes'];
+        $keys = ['company_name', 'currency_symbol', 'currency_code', 'backup_frequency', 'backup_retention_days', 'session_timeout_minutes', 'project_color_theme', 'custom_primary_color'];
         foreach ($keys as $k) {
             if (isset($_POST[$k])) {
                 AdminSettings::saveSetting($k, Validator::cleanString($_POST[$k], 120));

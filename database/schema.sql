@@ -30,6 +30,8 @@ CREATE TABLE `users` (
   `avatar_color` VARCHAR(20) NOT NULL DEFAULT '#4f46e5',
   `avatar_path` VARCHAR(255) NULL,
   `theme_mode` ENUM('light', 'dark') NOT NULL DEFAULT 'light',
+  `theme_color` VARCHAR(20) NOT NULL DEFAULT 'auto',
+  `custom_color` VARCHAR(20) NULL,
   `notify_email` TINYINT(1) NOT NULL DEFAULT 1,
   `notify_tasks` TINYINT(1) NOT NULL DEFAULT 1,
   `is_active` TINYINT(1) NOT NULL DEFAULT 1,

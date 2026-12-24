@@ -9,15 +9,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --primary: #4f46e5;
-      --primary-hover: #4338ca;
-      --success: #0d9488;
-      --success-soft: #f0fdfa;
-      --danger: #e11d48;
-      --danger-soft: #fff1f2;
-      --text-primary: #111827;
-      --text-muted: #6b7280;
-      --border: #e5e7eb;
+      --primary: #0f4c45;
+      --primary-hover: #0a3631;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --text-primary: #141a18;
+      --text-muted: #66706c;
+      --border: #e5e2da;
     }
     *, *::before, *::after { box-sizing: border-box; }
     body {
@@ -35,7 +35,7 @@
       grid-template-columns: 1.05fr 1fr;
     }
     .auth-showcase {
-      background: radial-gradient(circle at 20% 20%, #312e81 0%, #111827 58%, #090d16 100%);
+      background: radial-gradient(circle at 18% 18%, #134e4a 0%, #0c1f1d 55%, #071211 100%);
       color: #fff;
       padding: 52px;
       display: flex;
@@ -47,12 +47,12 @@
     .auth-showcase::after {
       content: '';
       position: absolute;
-      width: 420px;
-      height: 420px;
+      width: 440px;
+      height: 440px;
       right: -140px;
       bottom: -140px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(13,148,136,0.32) 0%, transparent 70%);
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.28) 0%, transparent 70%);
       pointer-events: none;
     }
     .showcase-brand { display: flex; align-items: center; gap: 12px; position: relative; z-index: 1; }
@@ -111,16 +111,14 @@
         <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <linearGradient id="saAuthGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#6366f1"/>
-              <stop offset="100%" stop-color="#14b8a6"/>
+              <stop offset="0%" stop-color="#10b981"/>
+              <stop offset="100%" stop-color="#0f766e"/>
             </linearGradient>
           </defs>
-          <rect width="40" height="40" rx="10" fill="url(#saAuthGrad)"/>
-          <rect x="9" y="21" width="5" height="10" rx="2.5" fill="#fff" fill-opacity="0.72"/>
-          <rect x="17.5" y="15" width="5" height="16" rx="2.5" fill="#fff" fill-opacity="0.9"/>
-          <rect x="26" y="9" width="5" height="22" rx="2.5" fill="#fff"/>
-          <circle cx="11.5" cy="15.5" r="2.5" fill="#99f6e4"/>
-          <path d="M13.8 14.2L19 10.6" stroke="#99f6e4" stroke-width="1.8" stroke-linecap="round"/>
+          <rect width="40" height="40" rx="11" fill="url(#saAuthGrad)"/>
+          <path d="M9 27L16 20L21 24L31 12" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="31" cy="12" r="2.8" fill="#fde68a"/>
+          <circle cx="9" cy="27" r="2" fill="#d1fae5"/>
         </svg>
         <div>
           <div style="font-size:18px;font-weight:800;letter-spacing:-0.02em;">AmplifyCRM</div>

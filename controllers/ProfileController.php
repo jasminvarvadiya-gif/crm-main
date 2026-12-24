@@ -213,14 +213,21 @@ final class ProfileController
         Csrf::verifyOrAbort();
 
         $theme = Validator::inEnum($_POST['theme_mode'] ?? 'light', ['light', 'dark'], 'light');
+        $themeColor = Validator::inEnum(
+            $_POST['theme_color'] ?? 'auto',
+            ['auto', 'emerald', 'indigo', 'ocean', 'amber', 'rose', 'violet', 'custom'],
+            'auto'
+        );
+        $rawCustom = trim((string)($_POST['custom_color'] ?? ''));
+        $customColor = preg_match('/^#[0-9a-fA-F]{6}$/', $rawCustom) ? $rawCustom : null;
         $notifyEmail = !empty($_POST['notify_email']) ? 1 : 0;
         $notifyTasks = !empty($_POST['notify_tasks']) ? 1 : 0;
 
         Database::getInstance()->prepare(
-            'UPDATE users SET theme_mode = ?, notify_email = ?, notify_tasks = ? WHERE id = ?'
-        )->execute([$theme, $notifyEmail, $notifyTasks, (int)$user['id']]);
+            'UPDATE users SET theme_mode = ?, theme_color = ?, custom_color = ?, notify_email = ?, notify_tasks = ? WHERE id = ?'
+        )->execute([$theme, $themeColor, $customColor, $notifyEmail, $notifyTasks, (int)$user['id']]);
 
-        Response::flash('success', 'Workspace preferences saved.');
+        Response::flash('success', 'Your personal theme & preferences have been saved!');
         Response::redirect(route_url('profile'));
     }
 

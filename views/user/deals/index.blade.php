@@ -16,12 +16,12 @@
     align-items: flex-start;
   }
   .kanban-col {
-    min-width: 278px;
-    width: 278px;
-    background: #f1f3f6;
+    min-width: 282px;
+    width: 282px;
+    background: #efede7;
     border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 10px;
+    border-radius: 14px;
+    padding: 11px;
     flex-shrink: 0;
     transition: background 0.15s, border-color 0.15s;
   }
@@ -29,9 +29,9 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 6px 8px 11px;
-    margin-bottom: 8px;
-    border-bottom: 2px solid var(--stage-color, var(--primary));
+    padding: 7px 9px 12px;
+    margin-bottom: 9px;
+    border-bottom: 2.5px solid var(--stage-color, var(--primary));
   }
   .kanban-stage-title {
     display: flex; align-items: center; gap: 7px;
