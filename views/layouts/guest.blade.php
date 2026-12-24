@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{{ $pageTitle ?? APP_NAME }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       --primary: #2563eb;
@@ -18,10 +21,11 @@
     *, *::before, *::after { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      font-size: 14px;
-      line-height: 1.5;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
       color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
     }
     .auth-wrap {
       min-height: 100vh;
@@ -47,16 +51,17 @@
       color: #fff;
     }
     .form-group { margin-bottom: 14px; }
-    .form-label { display: block; font-size: 12.5px; font-weight: 600; color: #334155; margin-bottom: 5px; }
+    .form-label { display: block; font-size: 13.5px; font-weight: 600; color: #334155; margin-bottom: 6px; }
     .form-control {
       width: 100%;
-      padding: 8px 11px;
+      padding: 10px 13px;
       border: 1px solid #cbd5e1;
       border-radius: var(--radius-sm);
-      font-size: 13.5px;
+      font-size: 14px;
       font-family: inherit;
       background: #fff;
       color: var(--text-main);
+      line-height: 1.5;
     }
     .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
     .btn {

@@ -66,7 +66,20 @@
                     </span>
                   </td>
                   <td>{{ $c['owner_name'] ?? 'Unassigned' }}</td>
-                  <td>
+                  <td style="white-space:nowrap;">
+                    <button
+                      type="button"
+                      class="btn btn-outline btn-sm js-contact-preview"
+                      data-title="{{ $c['first_name'] }} {{ $c['last_name'] }}"
+                      data-subtitle="{{ $c['company_name'] ?: 'Independent Contact' }}"
+                      data-status="{{ strtoupper($c['status']) }}"
+                      data-email="{{ $c['email'] ?? '' }}"
+                      data-phone="{{ $c['phone'] ?: ($c['mobile'] ?? '') }}"
+                      data-job="{{ $c['job_title'] ?? '' }}"
+                      data-owner="{{ $c['owner_name'] ?? 'Unassigned' }}"
+                      data-view="{{ route_url('contacts/show', ['id' => $c['id']]) }}"
+                      data-edit="{{ route_url('contacts/edit', ['id' => $c['id']]) }}"
+                    >Preview</button>
                     <a href="{{ route_url('contacts/show', ['id' => $c['id']]) }}" class="btn btn-outline btn-sm">View</a>
                     <a href="{{ route_url('contacts/edit', ['id' => $c['id']]) }}" class="btn btn-outline btn-sm">Edit</a>
                   </td>
@@ -78,4 +91,29 @@
       </div>
     </div>
   </div>
+@endsection
+
+@section('scripts')
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.js-contact-preview').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const d = btn.dataset;
+        window.openCrmDrawer({
+          title: d.title,
+          subtitle: d.subtitle,
+          badgeHtml: `<span class="badge badge-info">${window.escapeHtml(d.status)}</span>`,
+          fields: [
+            ['Job Title', d.job],
+            ['Email', d.email],
+            ['Phone', d.phone],
+            ['Owner', d.owner],
+          ],
+          viewUrl: d.view,
+          editUrl: d.edit,
+        });
+      });
+    });
+  });
+</script>
 @endsection

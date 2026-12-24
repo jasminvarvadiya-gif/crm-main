@@ -91,7 +91,22 @@
                   </td>
                   <td>{{ format_money($l['estimated_value']) }}</td>
                   <td>{{ $l['owner_name'] ?? 'Unassigned' }}</td>
-                  <td>
+                  <td style="white-space:nowrap;">
+                    <button
+                      type="button"
+                      class="btn btn-outline btn-sm js-lead-preview"
+                      data-title="{{ $l['full_name'] }}"
+                      data-subtitle="{{ $l['company_name'] ?: 'No Company' }}"
+                      data-status="{{ ucfirst($l['status']) }}"
+                      data-priority="{{ ucfirst($l['priority']) }}"
+                      data-email="{{ $l['email'] ?? '' }}"
+                      data-phone="{{ $l['phone'] ?? '' }}"
+                      data-source="{{ $l['source_name'] ?? '' }}"
+                      data-value="{{ format_money($l['estimated_value']) }}"
+                      data-owner="{{ $l['owner_name'] ?? 'Unassigned' }}"
+                      data-view="{{ route_url('leads/show', ['id' => $l['id']]) }}"
+                      data-edit="{{ route_url('leads/edit', ['id' => $l['id']]) }}"
+                    >Preview</button>
                     <a href="{{ route_url('leads/show', ['id' => $l['id']]) }}" class="btn btn-outline btn-sm">View</a>
                     <a href="{{ route_url('leads/edit', ['id' => $l['id']]) }}" class="btn btn-outline btn-sm">Edit</a>
                   </td>
@@ -103,4 +118,30 @@
       </div>
     </div>
   </div>
+@endsection
+
+@section('scripts')
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.js-lead-preview').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const d = btn.dataset;
+        window.openCrmDrawer({
+          title: d.title,
+          subtitle: d.subtitle,
+          badgeHtml: `<span class="badge badge-primary">${window.escapeHtml(d.status)}</span> <span class="badge badge-gray">${window.escapeHtml(d.priority)}</span>`,
+          fields: [
+            ['Email', d.email],
+            ['Phone', d.phone],
+            ['Lead Source', d.source],
+            ['Estimated Value', d.value],
+            ['Owner', d.owner],
+          ],
+          viewUrl: d.view,
+          editUrl: d.edit,
+        });
+      });
+    });
+  });
+</script>
 @endsection

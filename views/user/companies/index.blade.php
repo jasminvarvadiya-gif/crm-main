@@ -43,7 +43,20 @@
                   <td><span class="badge badge-primary">{{ $co['deals_count'] }}</span></td>
                   <td><strong>{{ format_money($co['total_deal_value']) }}</strong></td>
                   <td>{{ $co['owner_name'] ?? 'Unassigned' }}</td>
-                  <td>
+                  <td style="white-space:nowrap;">
+                    <button
+                      type="button"
+                      class="btn btn-outline btn-sm js-company-preview"
+                      data-title="{{ $co['name'] }}"
+                      data-subtitle="{{ $co['industry'] ?: 'Company' }}"
+                      data-location="{{ trim(($co['city'] ?? '') . ($co['country'] ? ', ' . $co['country'] : ''), ', ') }}"
+                      data-contacts="{{ $co['contacts_count'] }}"
+                      data-deals="{{ $co['deals_count'] }}"
+                      data-pipeline="{{ format_money($co['total_deal_value']) }}"
+                      data-owner="{{ $co['owner_name'] ?? 'Unassigned' }}"
+                      data-view="{{ route_url('companies/show', ['id' => $co['id']]) }}"
+                      data-edit="{{ route_url('companies/edit', ['id' => $co['id']]) }}"
+                    >Preview</button>
                     <a href="{{ route_url('companies/show', ['id' => $co['id']]) }}" class="btn btn-outline btn-sm">View</a>
                     <a href="{{ route_url('companies/edit', ['id' => $co['id']]) }}" class="btn btn-outline btn-sm">Edit</a>
                   </td>
@@ -55,4 +68,28 @@
       </div>
     </div>
   </div>
+@endsection
+
+@section('scripts')
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.js-company-preview').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const d = btn.dataset;
+        window.openCrmDrawer({
+          title: d.title,
+          subtitle: d.subtitle,
+          badgeHtml: `<span class="badge badge-primary">${window.escapeHtml(d.deals)} Deals</span> <span class="badge badge-gray">${window.escapeHtml(d.contacts)} Contacts</span>`,
+          fields: [
+            ['Location', d.location],
+            ['Pipeline Value', d.pipeline],
+            ['Owner', d.owner],
+          ],
+          viewUrl: d.view,
+          editUrl: d.edit,
+        });
+      });
+    });
+  });
+</script>
 @endsection

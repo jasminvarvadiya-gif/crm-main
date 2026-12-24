@@ -6,7 +6,7 @@ declare(strict_types=1);
  */
 
 define('DB_HOST', getenv('CRM_DB_HOST') ?: '127.0.0.1');
-define('DB_PORT', getenv('CRM_DB_PORT') ?: '3307');
+define('DB_PORT', getenv('CRM_DB_PORT') ?: '3306');
 define('DB_NAME', getenv('CRM_DB_NAME') ?: 'crm_db');
 define('DB_USER', getenv('CRM_DB_USER') ?: 'root');
 define('DB_PASS', getenv('CRM_DB_PASS') !== false ? getenv('CRM_DB_PASS') : '');
