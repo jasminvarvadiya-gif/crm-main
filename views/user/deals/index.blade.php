@@ -8,101 +8,68 @@
 
 @section('styles')
 <style>
-  .pipeline-summary {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
-    margin-bottom: 18px;
-  }
-  .pipeline-stat {
-    background: #fff;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 14px 18px;
-    box-shadow: var(--shadow-sm);
-  }
-  .pipeline-stat-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
-  .pipeline-stat-val { font-size: 22px; font-weight: 800; color: var(--text-main); margin-top: 4px; }
-
   .kanban-board {
     display: flex;
-    gap: 16px;
+    gap: 14px;
     overflow-x: auto;
     padding-bottom: 14px;
     align-items: flex-start;
   }
   .kanban-col {
-    min-width: 286px;
-    width: 286px;
-    background: #f1f5f9;
+    min-width: 278px;
+    width: 278px;
+    background: #f1f3f6;
     border: 1px solid var(--border);
-    border-top-width: 4px;
-    border-radius: var(--radius);
-    padding: 12px;
+    border-radius: 12px;
+    padding: 10px;
     flex-shrink: 0;
-    transition: background 0.15s, outline 0.15s;
+    transition: background 0.15s, border-color 0.15s;
   }
   .kanban-col-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 2px 4px 12px;
-    font-weight: 700;
-    font-size: 14px;
+    padding: 6px 8px 11px;
+    margin-bottom: 8px;
+    border-bottom: 2px solid var(--stage-color, var(--primary));
+  }
+  .kanban-stage-title {
+    display: flex; align-items: center; gap: 7px;
+    font-weight: 700; font-size: 13px; color: var(--text-primary);
   }
   .kanban-count {
-    display: inline-flex; align-items: center; justify-content: center;
-    min-width: 22px; height: 22px; padding: 0 7px; border-radius: 999px;
-    background: #fff; border: 1px solid var(--border); font-size: 12px; font-weight: 700; color: var(--text-muted); margin-left: 6px;
-  }
-  .kanban-cards { min-height: 90px; display: flex; flex-direction: column; gap: 10px; }
-  .kanban-card {
-    background: #fff;
-    border-radius: 10px;
-    padding: 14px;
+    background: #ffffff;
     border: 1px solid var(--border);
-    box-shadow: var(--shadow-sm);
+    border-radius: 999px;
+    padding: 1px 7px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-secondary);
+  }
+  .kanban-cards { min-height: 96px; display: flex; flex-direction: column; gap: 10px; }
+  .kanban-card {
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 13px 14px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-xs);
     cursor: grab;
-    transition: transform 0.14s ease, box-shadow 0.14s ease;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
   }
   .kanban-card:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+    box-shadow: var(--shadow-sm);
+    border-color: var(--primary-border);
   }
   .kanban-card:active { cursor: grabbing; }
-  .kanban-col.drag-over { outline: 2px dashed var(--primary); background: #eff6ff; }
-
-  @media (max-width: 768px) {
-    .pipeline-summary { grid-template-columns: 1fr; }
+  .kanban-col.drag-over {
+    background: var(--primary-soft);
+    border: 1.5px dashed var(--primary);
   }
 </style>
 @endsection
 
 @section('content')
-  @php
-    $totalPipelineVal = 0;
-    $totalDealsCount = 0;
-    foreach ($board as $col) {
-      $totalPipelineVal += (float)$col['total'];
-      $totalDealsCount += count($col['deals']);
-    }
-  @endphp
-
-  <div class="pipeline-summary">
-    <div class="pipeline-stat">
-      <div class="pipeline-stat-label">Total Pipeline Value</div>
-      <div class="pipeline-stat-val" style="color:var(--primary);">{{ format_money($totalPipelineVal) }}</div>
-    </div>
-    <div class="pipeline-stat">
-      <div class="pipeline-stat-label">Deals Shown</div>
-      <div class="pipeline-stat-val">{{ $totalDealsCount }}</div>
-    </div>
-    <div class="pipeline-stat">
-      <div class="pipeline-stat-label">Active Stages</div>
-      <div class="pipeline-stat-val">{{ count($board) }}</div>
-    </div>
-  </div>
-
   <div class="card">
     <div class="card-body">
       <form method="GET" action="{{ BASE_URL }}/index.php" class="filter-bar">
@@ -114,46 +81,43 @@
             <option value="{{ $pr }}" {{ $filters['priority'] === $pr ? 'selected' : '' }}>{{ ucfirst($pr) }}</option>
           @endforeach
         </select>
-        <button type="submit" class="btn btn-outline">Filter</button>
-        <a href="{{ route_url('deals') }}" class="btn btn-outline">Reset</a>
+        <button type="submit" class="btn btn-outline btn-sm">Filter</button>
+        <a href="{{ route_url('deals') }}" class="btn btn-outline btn-sm">Reset</a>
       </form>
 
       <div class="kanban-board">
         @foreach ($board as $col)
           @php $stage = $col['stage']; @endphp
-          <div class="kanban-col" style="border-top-color: {{ $stage['color'] }};" data-stage-id="{{ $stage['id'] }}" data-move-url="{{ route_url('deals/move-stage') }}">
-            <div class="kanban-col-header">
-              <span style="display:flex;align-items:center;">
-                {{ $stage['name'] }}
+          <div class="kanban-col" data-stage-id="{{ $stage['id'] }}" data-move-url="{{ route_url('deals/move-stage') }}">
+            <div class="kanban-col-header" style="--stage-color: {{ $stage['color'] }};">
+              <div class="kanban-stage-title">
+                <span>{{ $stage['name'] }}</span>
                 <span class="kanban-count">{{ count($col['deals']) }}</span>
+              </div>
+              <span style="font-size:12px;font-weight:700;color:var(--text-secondary);font-variant-numeric:tabular-nums;">
+                {{ format_money($col['total']) }}
               </span>
-              <span style="font-size:13px;color:var(--text-muted);font-weight:700;">{{ format_money($col['total']) }}</span>
             </div>
             <div class="kanban-cards">
-              @if (empty($col['deals']))
-                <div style="text-align:center;color:var(--text-light);font-size:13px;padding:18px 8px;border:1px dashed #cbd5e1;border-radius:8px;">
-                  Drop deals here
-                </div>
-              @endif
               @foreach ($col['deals'] as $d)
                 <div class="kanban-card" draggable="true" data-deal-id="{{ $d['id'] }}">
-                  <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">
-                    <a href="{{ route_url('deals/show', ['id' => $d['id']]) }}" style="font-weight:700;font-size:14.5px;color:var(--text-main);line-height:1.35;">
-                      {{ $d['title'] }}
-                    </a>
-                  </div>
-                  <div style="font-size:13px;color:var(--text-muted);margin:5px 0 10px;">
-                    {{ $d['company_name'] ?: ($d['contact_name'] ?: 'No account') }}
+                  <a href="{{ route_url('deals/show', ['id' => $d['id']]) }}" style="font-weight:700;font-size:13.5px;color:var(--text-primary);display:block;line-height:1.35;">
+                    {{ $d['title'] }}
+                  </a>
+                  <div style="font-size:12px;color:var(--text-muted);margin:5px 0 10px;">
+                    {{ $d['company_name'] ?: ($d['contact_name'] ?: 'No account linked') }}
                   </div>
                   <div style="display:flex;justify-content:space-between;align-items:center;">
-                    <strong style="color:var(--primary);font-size:15px;">{{ format_money($d['value']) }}</strong>
+                    <strong style="color:var(--primary);font-size:14px;font-variant-numeric:tabular-nums;">{{ format_money($d['value']) }}</strong>
                     <span class="badge badge-{{ $d['priority'] === 'urgent' ? 'danger' : ($d['priority'] === 'high' ? 'warning' : 'gray') }}">
                       {{ ucfirst($d['priority']) }}
                     </span>
                   </div>
-                  <div style="font-size:12px;color:var(--text-muted);margin-top:10px;padding-top:8px;border-top:1px solid #f1f5f9;display:flex;justify-content:space-between;gap:6px;">
+                  <div style="font-size:11.5px;color:var(--text-muted);margin-top:9px;padding-top:8px;border-top:1px solid #f1f3f6;display:flex;justify-content:space-between;">
                     <span>{{ $d['owner_name'] ?? 'Unassigned' }}</span>
-                    @if ($d['expected_close_date']) <span>{{ format_date($d['expected_close_date']) }}</span> @endif
+                    @if ($d['expected_close_date'])
+                      <span>{{ format_date($d['expected_close_date'], 'M d') }}</span>
+                    @endif
                   </div>
                 </div>
               @endforeach
@@ -175,7 +139,7 @@
     cards.forEach((card) => {
       card.addEventListener('dragstart', () => {
         draggedCard = card;
-        card.style.opacity = '0.5';
+        card.style.opacity = '0.45';
       });
       card.addEventListener('dragend', () => {
         card.style.opacity = '1';

@@ -39,6 +39,7 @@ require_once __DIR__ . '/controllers/TaskController.php';
 require_once __DIR__ . '/controllers/ActivityController.php';
 require_once __DIR__ . '/controllers/ReportController.php';
 require_once __DIR__ . '/controllers/AdminController.php';
+require_once __DIR__ . '/controllers/ProfileController.php';
 
 Auth::startSession();
 
@@ -74,6 +75,7 @@ $routes = [
         'tasks'                  => [TaskController::class, 'index'],
         'activities'             => [ActivityController::class, 'index'],
         'reports'                => [ReportController::class, 'index'],
+        'profile'                => [ProfileController::class, 'index'],
         'admin/users'            => [AdminController::class, 'users'],
         'admin/settings'         => [AdminController::class, 'settings'],
         'admin/backups'          => [AdminController::class, 'backups'],
@@ -99,6 +101,12 @@ $routes = [
         'tasks/toggle'                => [TaskController::class, 'toggle'],
         'tasks/delete'                => [TaskController::class, 'delete'],
         'activities/store'            => [ActivityController::class, 'store'],
+        'profile/update'              => [ProfileController::class, 'updateInfo'],
+        'profile/avatar'              => [ProfileController::class, 'uploadAvatar'],
+        'profile/avatar/remove'       => [ProfileController::class, 'removeAvatar'],
+        'profile/preferences'         => [ProfileController::class, 'updatePreferences'],
+        'profile/theme'               => [ProfileController::class, 'toggleTheme'],
+        'profile/password'            => [ProfileController::class, 'updatePassword'],
         'admin/users/store'           => [AdminController::class, 'storeUser'],
         'admin/users/update'          => [AdminController::class, 'updateUser'],
         'admin/users/delete'          => [AdminController::class, 'deleteUser'],
