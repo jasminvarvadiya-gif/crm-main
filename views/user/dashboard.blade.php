@@ -152,6 +152,31 @@
   <div class="grid grid-2">
     <div class="card">
       <div class="card-header">
+        <h3 class="card-title">Sales Targets ({{ date('M Y') }})</h3>
+        <a href="{{ route_url('reports') }}" class="btn btn-outline btn-sm">Manage Quotas</a>
+      </div>
+      <div class="card-body">
+        @if (empty($salesTargets))
+          <p style="color:var(--text-muted);margin:0;">No sales targets configured for this month.</p>
+        @else
+          @foreach ($salesTargets as $st)
+            @php $qPct = min(100, (float)$st['attainment_pct']); @endphp
+            <div class="funnel-row">
+              <div class="funnel-meta">
+                <span><strong>{{ $st['name'] }}</strong> <span style="color:var(--text-muted);font-size:12px;">({{ $st['attainment_pct'] }}%)</span></span>
+                <strong style="font-variant-numeric:tabular-nums;">{{ format_money($st['achieved_amount']) }} / {{ format_money($st['target_amount']) }}</strong>
+              </div>
+              <div class="funnel-track">
+                <div class="funnel-fill" style="width:{{ $qPct }}%;background:linear-gradient(90deg,var(--primary),var(--accent));"></div>
+              </div>
+            </div>
+          @endforeach
+        @endif
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
         <h3 class="card-title">Sales Pipeline Funnel</h3>
         <a href="{{ route_url('deals') }}" class="btn btn-outline btn-sm">Open Kanban</a>
       </div>

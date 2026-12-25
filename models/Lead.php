@@ -129,6 +129,64 @@ final class Lead extends BaseModel
     }
 
     /**
+     * Round-Robin Lead Auto-Assignment across active Team Members visible to the Manager/Admin.
+     * Redistributes unassigned leads or leads with status = 'new' evenly.
+     */
+    public static function roundRobinAssign(array $actor): int
+    {
+        $pdo = self::db();
+        $candidates = array_values(array_filter(
+            RBAC::assignableUsers($actor),
+            static fn($u) => $u['role'] === ROLE_MEMBER
+        ));
+        if (empty($candidates)) {
+            $candidates = RBAC::assignableUsers($actor);
+        }
+        if (empty($candidates)) {
+            return 0;
+        }
+
+        [$scopeSql, $params] = RBAC::scopeSql('owner_id', $actor);
+        $stmt = $pdo->prepare(
+            "SELECT id, full_name FROM leads
+             WHERE deleted_at IS NULL
+               AND status = 'new'
+               AND ({$scopeSql} OR owner_id IS NULL)
+             ORDER BY id ASC"
+        );
+        $stmt->execute($params);
+        $leads = $stmt->fetchAll();
+
+        $upd = $pdo->prepare('UPDATE leads SET owner_id = ?, assigned_by = ? WHERE id = ?');
+        $count = 0;
+        $totalMembers = count($candidates);
+
+        foreach ($leads as $idx => $lead) {
+            $assignee = $candidates[$idx % $totalMembers];
+            $upd->execute([(int)$assignee['id'], (int)$actor['id'], (int)$lead['id']]);
+            Activity::log(
+                'status_change',
+                'Lead Auto-Assigned',
+                "Assigned to {$assignee['name']} via round-robin distribution.",
+                'lead',
+                (int)$lead['id'],
+                (int)$actor['id']
+            );
+            if ((int)$assignee['id'] !== (int)$actor['id']) {
+                Notification::create(
+                    (int)$assignee['id'],
+                    'Lead Assigned (Round-Robin)',
+                    "Lead '{$lead['full_name']}' was assigned to you.",
+                    route_url('leads/show', ['id' => $lead['id']])
+                );
+            }
+            $count++;
+        }
+
+        return $count;
+    }
+
+    /**
      * Module 03 -> 04/05/06 Conversion Workflow:
      * Converts a Lead into Company + Contact + optional Deal atomically.
      */

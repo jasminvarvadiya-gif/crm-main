@@ -349,4 +349,20 @@ CREATE TABLE `security_logs` (
   CONSTRAINT `fk_seclogs_user` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
+-- ----------------------------------------------------------------------------
+-- 14. MONTHLY SALES TARGETS / QUOTAS (Analytics & Management)
+-- ----------------------------------------------------------------------------
+DROP TABLE IF EXISTS `sales_targets`;
+CREATE TABLE `sales_targets` (
+  `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `user_id` INT UNSIGNED NOT NULL,
+  `target_month` CHAR(7) NOT NULL COMMENT 'YYYY-MM',
+  `target_amount` DECIMAL(15, 2) NOT NULL DEFAULT 0.00,
+  `created_by` INT UNSIGNED NULL,
+  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY `uniq_user_month` (`user_id`, `target_month`),
+  CONSTRAINT `fk_targets_user` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_targets_creator` FOREIGN KEY (`created_by`) REFERENCES `users`(`id`) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
 SET FOREIGN_KEY_CHECKS = 1;

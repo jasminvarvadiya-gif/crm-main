@@ -3,6 +3,12 @@
 @section('heading', 'Lead Management')
 
 @section('actions')
+  @if (RBAC::isManagerOrAdmin($user))
+    <form method="POST" action="{{ route_url('leads/auto-assign') }}" style="display:inline;margin:0;" onsubmit="return confirm('Evenly distribute all new leads across active team members (Round-Robin)?');">
+      @csrf
+      <button type="submit" class="btn btn-outline btn-sm">Auto-Assign</button>
+    </form>
+  @endif
   <a href="{{ route_url('leads/import') }}" class="btn btn-outline btn-sm">Import CSV</a>
   <a href="{{ route_url('leads/export') }}" class="btn btn-outline btn-sm">Export CSV</a>
   <a href="{{ route_url('leads/create') }}" class="btn btn-primary btn-sm">+ New Lead</a>

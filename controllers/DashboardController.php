@@ -14,6 +14,9 @@ final class DashboardController
             'flash'             => Response::consumeFlash(),
             'kpis'              => Report::dashboardKpis($user),
             'pipelineBreakdown' => Report::pipelineBreakdown($user),
+            'revenueTrend'      => Report::monthlyRevenueTrend($user, 6),
+            'winLoss'           => Report::winLossSummary($user),
+            'salesTargets'      => Report::salesTargets($user, date('Y-m')),
             'upcomingTasks'     => Task::upcoming($user, 6),
             'recentActivities'  => Activity::recent([], $user, 8),
             'recentLeads'       => array_slice(Lead::list([], $user), 0, 5),
@@ -101,4 +104,4 @@ final class DashboardController
             'items'         => $items,
         ]);
     }
-}
+} 
