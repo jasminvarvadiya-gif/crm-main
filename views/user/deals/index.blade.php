@@ -48,18 +48,30 @@
   }
   .kanban-cards { min-height: 96px; display: flex; flex-direction: column; gap: 10px; }
   .kanban-card {
-    background: #ffffff;
-    border-radius: 10px;
-    padding: 13px 14px;
+    background: var(--bg-surface);
+    border-radius: 11px;
+    padding: 13px 14px 12px 15px;
     border: 1px solid var(--border);
+    border-left: 3.5px solid var(--prio-color, var(--border-strong));
     box-shadow: var(--shadow-xs);
     cursor: grab;
-    transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+    transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
   }
+  .kanban-card.prio-urgent { --prio-color: #dc2626; }
+  .kanban-card.prio-high   { --prio-color: #d97706; }
+  .kanban-card.prio-medium { --prio-color: #0284c7; }
+  .kanban-card.prio-low    { --prio-color: #94a3b8; }
   .kanban-card:hover {
     transform: translateY(-2px);
     box-shadow: var(--shadow-sm);
     border-color: var(--primary-border);
+    border-left-color: var(--prio-color, var(--primary));
+  }
+  .closing-pill {
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 1.5px 7px; border-radius: 999px;
+    font-size: 10px; font-weight: 700;
+    background: var(--warning-soft); color: var(--warning-text);
   }
   .kanban-card:active { cursor: grabbing; }
   .kanban-col.drag-over {
@@ -100,10 +112,21 @@
             </div>
             <div class="kanban-cards">
               @foreach ($col['deals'] as $d)
-                <div class="kanban-card" draggable="true" data-deal-id="{{ $d['id'] }}">
-                  <a href="{{ route_url('deals/show', ['id' => $d['id']]) }}" style="font-weight:700;font-size:13.5px;color:var(--text-primary);display:block;line-height:1.35;">
-                    {{ $d['title'] }}
-                  </a>
+                @php
+                  $closeTs = !empty($d['expected_close_date']) ? strtotime($d['expected_close_date']) : 0;
+                  $isClosingSoon = $closeTs && $stage['stage_type'] === 'open' && $closeTs >= strtotime('today') && $closeTs <= strtotime('+7 days');
+                  $ownerName = $d['owner_name'] ?? 'Unassigned';
+                  $ownerInit = strtoupper(substr($ownerName, 0, 2));
+                @endphp
+                <div class="kanban-card prio-{{ $d['priority'] }}" draggable="true" data-deal-id="{{ $d['id'] }}">
+                  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
+                    <a href="{{ route_url('deals/show', ['id' => $d['id']]) }}" style="font-weight:700;font-size:13.5px;color:var(--text-primary);display:block;line-height:1.35;">
+                      {{ $d['title'] }}
+                    </a>
+                    @if ($isClosingSoon)
+                      <span class="closing-pill" title="Closing within 7 days">Soon</span>
+                    @endif
+                  </div>
                   <div style="font-size:12px;color:var(--text-muted);margin:5px 0 10px;">
                     {{ $d['company_name'] ?: ($d['contact_name'] ?: 'No account linked') }}
                   </div>
@@ -113,10 +136,13 @@
                       {{ ucfirst($d['priority']) }}
                     </span>
                   </div>
-                  <div style="font-size:11.5px;color:var(--text-muted);margin-top:9px;padding-top:8px;border-top:1px solid #f1f3f6;display:flex;justify-content:space-between;">
-                    <span>{{ $d['owner_name'] ?? 'Unassigned' }}</span>
+                  <div style="font-size:11.5px;color:var(--text-muted);margin-top:9px;padding-top:8px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+                    <span class="owner-pill">
+                      <span class="mini-avatar" style="width:20px;height:20px;font-size:9px;">{{ $ownerInit }}</span>
+                      <span>{{ $ownerName }}</span>
+                    </span>
                     @if ($d['expected_close_date'])
-                      <span>{{ format_date($d['expected_close_date'], 'M d') }}</span>
+                      <span style="font-weight:600;color:{{ $isClosingSoon ? 'var(--warning-text)' : 'var(--text-muted)' }};">{{ format_date($d['expected_close_date'], 'M d') }}</span>
                     @endif
                   </div>
                 </div>

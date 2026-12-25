@@ -254,6 +254,31 @@ final class Auth
         self::destroySessionData();
     }
 
+    /**
+     * Return safe, non-sensitive metadata about the active session & cookie.
+     */
+    public static function sessionInfo(): array
+    {
+        self::startSession();
+        $sid = session_id();
+        $idleSecs = self::idleTimeoutSeconds();
+        $lastAct = (int)($_SESSION['_last_activity'] ?? time());
+        $created = (int)($_SESSION['_created_at'] ?? time());
+        $expiresInMins = max(0, (int)ceil(($idleSecs - (time() - $lastAct)) / 60));
+
+        return [
+            'cookie_name'     => session_name(),
+            'masked_sid'      => $sid ? '••••' . substr($sid, -6) : '—',
+            'httponly'        => true,
+            'samesite'        => 'Lax',
+            'secure'          => self::isHttps(),
+            'started_at'      => date('M d, Y · h:i A', $created),
+            'timeout_minutes' => (int)($idleSecs / 60),
+            'expires_in_mins' => $expiresInMins,
+            'ip_address'      => $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1',
+        ];
+    }
+
     public static function requireAuth(): array
     {
         $user = self::user();

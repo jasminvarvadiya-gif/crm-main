@@ -222,10 +222,15 @@
     }
     .sidebar-nav::-webkit-scrollbar { display: none; }
 
-    /* Hide scrollbar bars visually across layout while preserving scroll */
-    html, body, .table-wrap, .kanban-board, .search-results-menu, .drawer-body {
+    /* Smooth scrolling & hidden scrollbars across layout while preserving scroll */
+    html, body, .sidebar-nav, .table-wrap, .kanban-board, .search-results-menu, .drawer-body {
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
       -ms-overflow-style: none;
+    }
+    .sidebar-nav, .drawer-body, .search-results-menu {
+      overscroll-behavior: contain;
     }
     html::-webkit-scrollbar,
     body::-webkit-scrollbar,
@@ -831,6 +836,102 @@
     }
     html[data-theme="dark"] a:not(.btn):not(.nav-link):not(.user-meta) { color: var(--accent, #34d399); }
 
+    /* ---- Mini Owner Initials Avatar (used across tables, Kanban & reports) ---- */
+    .owner-pill {
+      display: inline-flex; align-items: center; gap: 7px; font-weight: 500;
+    }
+    .mini-avatar {
+      width: 24px; height: 24px; border-radius: 7px;
+      display: inline-grid; place-items: center;
+      color: #fff; font-size: 10px; font-weight: 800; letter-spacing: 0.02em;
+      flex-shrink: 0; background: linear-gradient(135deg, var(--primary), var(--accent));
+    }
+
+    /* ---- Smooth Page Entrance Animation ---- */
+    @keyframes crmFadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .crm-content > * { animation: crmFadeUp 0.25s ease both; }
+
+    /* ---- Floating Toast Notifications ---- */
+    .toast-stack {
+      position: fixed; top: 18px; right: 18px; z-index: 120;
+      display: flex; flex-direction: column; gap: 10px; max-width: 360px; width: calc(100% - 36px);
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      display: flex; align-items: flex-start; gap: 11px;
+      padding: 13px 15px; border-radius: 13px;
+      background: var(--bg-surface); border: 1px solid var(--border);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+      font-size: 13px; font-weight: 600; color: var(--text-primary);
+      cursor: pointer; position: relative; overflow: hidden;
+      animation: toastIn 0.26s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .toast.toast-success { border-left: 4px solid #10b981; }
+    .toast.toast-error   { border-left: 4px solid #e11d48; }
+    .toast-icon { flex-shrink: 0; margin-top: 1px; }
+    .toast-success .toast-icon { color: #10b981; }
+    .toast-error .toast-icon   { color: #e11d48; }
+    .toast-progress {
+      position: absolute; left: 0; bottom: 0; height: 2.5px; width: 100%;
+      background: #10b981; transform-origin: left;
+      animation: toastBar 4.5s linear forwards;
+    }
+    .toast-error .toast-progress { background: #e11d48; }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(30px) scale(0.96); }
+      to   { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    @keyframes toastBar {
+      from { transform: scaleX(1); }
+      to   { transform: scaleX(0); }
+    }
+
+    /* ---- Collapsible Desktop Icon-Rail Sidebar ---- */
+    .sidebar-collapse-btn {
+      margin-left: auto; width: 26px; height: 26px; border-radius: 7px;
+      border: 1px solid var(--border); background: var(--bg-canvas);
+      color: var(--text-muted); display: grid; place-items: center; cursor: pointer;
+      flex-shrink: 0; transition: all 0.15s ease;
+    }
+    .sidebar-collapse-btn:hover { color: var(--primary); border-color: var(--primary-border); background: var(--primary-soft); }
+    .sidebar-collapse-btn svg { width: 14px; height: 14px; transition: transform 0.2s ease; }
+
+    @media (min-width: 821px) {
+      html.sidebar-collapsed .crm-sidebar { width: var(--sidebar-collapsed-w); }
+      html.sidebar-collapsed .crm-main { margin-left: calc(var(--sidebar-collapsed-w) + 24px); }
+      html.sidebar-collapsed .brand-text,
+      html.sidebar-collapsed .nav-section,
+      html.sidebar-collapsed .user-meta,
+      html.sidebar-collapsed .logout-icon-btn,
+      html.sidebar-collapsed .nav-link::after { display: none; }
+      html.sidebar-collapsed .sidebar-brand { justify-content: center; flex-direction: column; gap: 8px; padding: 14px 8px; }
+      html.sidebar-collapsed .sidebar-collapse-btn { margin-left: 0; }
+      html.sidebar-collapsed .sidebar-collapse-btn svg { transform: rotate(180deg); }
+      html.sidebar-collapsed .nav-link { justify-content: center; font-size: 0; gap: 0; padding: 10px; }
+      html.sidebar-collapsed .nav-link svg { width: 19px; height: 19px; }
+      html.sidebar-collapsed .user-card { justify-content: center; padding: 6px; }
+    }
+    @media (max-width: 820px) {
+      .sidebar-collapse-btn { display: none; }
+    }
+
+    /* ---- Sleek Cookie & Session Consent Pill ---- */
+    .cookie-banner {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      z-index: 110; max-width: 560px; width: calc(100% - 28px);
+      background: var(--bg-surface); border: 1px solid var(--border-strong);
+      border-radius: 14px; padding: 12px 16px;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.16);
+      display: none; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+      font-size: 12.5px; color: var(--text-secondary);
+    }
+    .cookie-banner.show { display: flex; }
+
     /* ---- Personal / Project Color Themes (ALWAYS apply in BOTH Light & Dark Mode) ---- */
     html[data-project-theme="role"][data-role="admin"][data-theme="dark"]   { --primary: #f59e0b; --primary-hover: #d97706; --primary-soft: rgba(245,158,11,0.18); --primary-border: rgba(251,191,36,0.45); --accent: #fbbf24; --accent-glow: rgba(251,191,36,0.28); }
     html[data-project-theme="role"][data-role="manager"][data-theme="dark"] { --primary: #38bdf8; --primary-hover: #0ea5e9; --primary-soft: rgba(56,189,248,0.16); --primary-border: rgba(56,189,248,0.42); --accent: #38bdf8; --accent-glow: rgba(56,189,248,0.26); }
@@ -910,6 +1011,9 @@
         <div class="brand-name">AmplifyCRM</div>
         <div class="brand-tag"><span class="brand-dot"></span> Social Amplifiers</div>
       </div>
+      <button type="button" class="sidebar-collapse-btn" id="sidebarCollapseBtn" title="Collapse / Expand Sidebar" aria-label="Collapse Sidebar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
     </div>
 
     <nav class="sidebar-nav">
@@ -1048,24 +1152,39 @@
     </header>
 
     <div class="crm-content">
-      @if (!empty($flash))
-        @foreach ($flash as $type => $messages)
-          @foreach ($messages as $msg)
-            <div class="alert alert-{{ $type === 'error' ? 'error' : 'success' }}">
-              @if ($type === 'error')
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-              @else
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-              @endif
-              <span>{{ $msg }}</span>
-            </div>
-          @endforeach
-        @endforeach
-      @endif
-
       @yield('content')
     </div>
   </main>
+</div>
+
+@if (!empty($flash))
+  <div class="toast-stack" id="toastStack">
+    @foreach ($flash as $type => $messages)
+      @foreach ($messages as $msg)
+        <div class="toast toast-{{ $type === 'error' ? 'error' : 'success' }}" role="status">
+          <span class="toast-icon">
+            @if ($type === 'error')
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            @else
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            @endif
+          </span>
+          <span style="flex:1;line-height:1.4;">{{ $msg }}</span>
+          <span class="toast-progress"></span>
+        </div>
+      @endforeach
+    @endforeach
+  </div>
+@endif
+
+<div class="cookie-banner" id="cookieBanner" role="dialog" aria-label="Cookie Notice">
+  <span style="flex:1;min-width:220px;">
+    <strong>Cookie &amp; Session Notice:</strong> We use secure <code>HttpOnly</code> session cookies (<code>AMPLIFY_CRM_SID</code>) to protect your login and preferences.
+  </span>
+  <div style="display:flex;gap:6px;flex-shrink:0;">
+    <button type="button" class="btn btn-outline btn-sm" id="cookieEssentialBtn">Essential Only</button>
+    <button type="button" class="btn btn-primary btn-sm" id="cookieAcceptBtn">Accept</button>
+  </div>
 </div>
 
 <div class="drawer-backdrop" id="crmDrawerBackdrop"></div>
@@ -1095,6 +1214,47 @@
     };
     if (menuBtn) menuBtn.addEventListener('click', toggle);
     if (overlay) overlay.addEventListener('click', toggle);
+
+    // Collapsible desktop icon-rail sidebar (persisted in localStorage)
+    const collapseBtn = document.getElementById('sidebarCollapseBtn');
+    if (localStorage.getItem('crm_sidebar_collapsed') === '1') {
+      document.documentElement.classList.add('sidebar-collapsed');
+    }
+    if (collapseBtn) {
+      collapseBtn.addEventListener('click', () => {
+        const collapsed = document.documentElement.classList.toggle('sidebar-collapsed');
+        localStorage.setItem('crm_sidebar_collapsed', collapsed ? '1' : '0');
+      });
+    }
+    // Auto-populate tooltips for collapsed nav icons
+    document.querySelectorAll('.crm-sidebar .nav-link').forEach((link) => {
+      if (!link.getAttribute('title')) {
+        link.setAttribute('title', link.textContent.trim());
+      }
+    });
+
+    // Auto-dismiss & click-to-dismiss Toast notifications
+    document.querySelectorAll('#toastStack .toast').forEach((toast, idx) => {
+      const dismiss = () => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(24px) scale(0.95)';
+        setTimeout(() => toast.remove(), 260);
+      };
+      toast.addEventListener('click', dismiss);
+      setTimeout(dismiss, 4500 + idx * 450);
+    });
+
+    // Cookie consent banner (persisted via SameSite=Lax cookie)
+    const cookieBanner = document.getElementById('cookieBanner');
+    const setCookieChoice = (choice) => {
+      document.cookie = `crm_cookie_consent=${choice}; max-age=31536000; path=/; SameSite=Lax`;
+      cookieBanner && cookieBanner.classList.remove('show');
+    };
+    if (cookieBanner && !document.cookie.includes('crm_cookie_consent=')) {
+      cookieBanner.classList.add('show');
+    }
+    document.getElementById('cookieAcceptBtn')?.addEventListener('click', () => setCookieChoice('accepted'));
+    document.getElementById('cookieEssentialBtn')?.addEventListener('click', () => setCookieChoice('essential'));
 
     // Night Mode / Dark Theme toggle synced with database
     const themeBtn = document.getElementById('themeToggleBtn');

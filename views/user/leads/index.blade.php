@@ -98,7 +98,12 @@
                     <span class="badge badge-{{ $prClass }}">{{ ucfirst($l['priority']) }}</span>
                   </td>
                   <td>{{ format_money($l['estimated_value']) }}</td>
-                  <td>{{ $l['owner_name'] ?? 'Unassigned' }}</td>
+                  <td>
+                    <span class="owner-pill">
+                      <span class="mini-avatar">{{ strtoupper(substr($l['owner_name'] ?? 'UN', 0, 2)) }}</span>
+                      <span>{{ $l['owner_name'] ?? 'Unassigned' }}</span>
+                    </span>
+                  </td>
                   <td style="white-space:nowrap;">
                     <button
                       type="button"

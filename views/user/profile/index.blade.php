@@ -383,6 +383,48 @@
       @endif
 
       <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Active Session &amp; Cookie</h3>
+          <span class="badge badge-success">Protected</span>
+        </div>
+        <div class="card-body" style="font-size:13px;">
+          <div style="display:grid;gap:8px;">
+            <div style="display:flex;justify-content:space-between;gap:10px;">
+              <span style="color:var(--text-muted);">Cookie Name</span>
+              <strong><code>{{ $sessionInfo['cookie_name'] }}</code></strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;gap:10px;">
+              <span style="color:var(--text-muted);">Session ID</span>
+              <strong>{{ $sessionInfo['masked_sid'] }}</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;gap:10px;">
+              <span style="color:var(--text-muted);">Security Flags</span>
+              <span>
+                <span class="badge badge-primary">HttpOnly</span>
+                <span class="badge badge-info">SameSite={{ $sessionInfo['samesite'] }}</span>
+                <span class="badge badge-{{ $sessionInfo['secure'] ? 'success' : 'gray' }}">{{ $sessionInfo['secure'] ? 'Secure' : 'HTTP Local' }}</span>
+              </span>
+            </div>
+            <div style="display:flex;justify-content:space-between;gap:10px;">
+              <span style="color:var(--text-muted);">Started</span>
+              <strong>{{ $sessionInfo['started_at'] }}</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;gap:10px;">
+              <span style="color:var(--text-muted);">Idle Timeout</span>
+              <strong>{{ $sessionInfo['expires_in_mins'] }}m left ({{ $sessionInfo['timeout_minutes'] }}m limit)</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;gap:10px;">
+              <span style="color:var(--text-muted);">IP Address</span>
+              <strong>{{ $sessionInfo['ip_address'] }}</strong>
+            </div>
+          </div>
+          <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;">
+            <a href="{{ route_url('logout') }}" class="btn btn-outline btn-sm" style="color:var(--danger);">End Session &amp; Sign Out</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
         <div class="card-header"><h3 class="card-title">Recent Account Activity</h3></div>
         <div class="table-wrap">
           <table class="crm-table">

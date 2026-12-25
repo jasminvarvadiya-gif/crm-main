@@ -97,6 +97,7 @@ final class ProfileController
             'stats'        => $stats,
             'teamMembers'  => $teamMembers,
             'securityLogs' => $securityLogs,
+            'sessionInfo'  => Auth::sessionInfo(),
         ]);
     }
 

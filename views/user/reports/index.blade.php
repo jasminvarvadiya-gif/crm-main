@@ -203,7 +203,12 @@
         <tbody>
           @foreach ($teamPerformance as $tp)
             <tr>
-              <td><strong>{{ $tp['name'] }}</strong><div style="font-size:12px;color:var(--text-muted);">{{ $tp['job_title'] ?: '' }}</div></td>
+              <td>
+                <span class="owner-pill">
+                  <span class="mini-avatar" style="width:28px;height:28px;font-size:11px;">{{ strtoupper(substr($tp['name'], 0, 2)) }}</span>
+                  <div><strong>{{ $tp['name'] }}</strong><div style="font-size:12px;color:var(--text-muted);">{{ $tp['job_title'] ?: '' }}</div></div>
+                </span>
+              </td>
               <td><span class="badge badge-primary">{{ role_label($tp['role']) }}</span></td>
               <td>{{ $tp['leads_count'] }}</td>
               <td>{{ $tp['won_deals'] }}</td>
