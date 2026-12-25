@@ -161,8 +161,8 @@
         </div>
       </div>
 
-      <div style="font-size:12px;color:#64748b;position:relative;z-index:1;">
-        &copy; 2026 Social Amplifiers CRM &middot; Custom PHP &amp; MySQL Core
+      <div style="font-size:12px;color:#94a3b8;position:relative;z-index:1;">
+        &copy; 2026 &middot; Powered by <a href="https://socialamplifiers.com/" target="_blank" rel="noopener noreferrer" style="color:#6ee7b7;font-weight:700;text-decoration:none;">Social Amplifiers</a>
       </div>
     </section>
 

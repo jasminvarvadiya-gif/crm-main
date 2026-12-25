@@ -932,6 +932,21 @@
     }
     .cookie-banner.show { display: flex; }
 
+    /* ---- Subtle App Footer ---- */
+    .crm-footer {
+      margin-top: auto;
+      padding: 16px 28px 22px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .crm-footer a {
+      font-weight: 700;
+      color: var(--primary);
+      text-decoration: none;
+    }
+    .crm-footer a:hover { text-decoration: underline; }
+
     /* ---- Personal / Project Color Themes (ALWAYS apply in BOTH Light & Dark Mode) ---- */
     html[data-project-theme="role"][data-role="admin"][data-theme="dark"]   { --primary: #f59e0b; --primary-hover: #d97706; --primary-soft: rgba(245,158,11,0.18); --primary-border: rgba(251,191,36,0.45); --accent: #fbbf24; --accent-glow: rgba(251,191,36,0.28); }
     html[data-project-theme="role"][data-role="manager"][data-theme="dark"] { --primary: #38bdf8; --primary-hover: #0ea5e9; --primary-soft: rgba(56,189,248,0.16); --primary-border: rgba(56,189,248,0.42); --accent: #38bdf8; --accent-glow: rgba(56,189,248,0.26); }
@@ -1154,6 +1169,9 @@
     <div class="crm-content">
       @yield('content')
     </div>
+    <footer class="crm-footer">
+      Powered by <a href="https://socialamplifiers.com/" target="_blank" rel="noopener noreferrer">Social Amplifiers</a>
+    </footer>
   </main>
 </div>
 
