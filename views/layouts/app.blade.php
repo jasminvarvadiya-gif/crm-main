@@ -427,14 +427,16 @@
       letter-spacing: 0.01em;
     }
 
-    .topbar-right { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
-    .global-search { position: relative; width: 250px; }
+    .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: nowrap; min-width: 0; }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+    .topbar-utility-group { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .global-search { position: relative; width: clamp(185px, 19vw, 260px); flex-shrink: 1; }
     .global-search-input {
       width: 100%; padding: 7.5px 54px 7.5px 34px; border: 1px solid var(--border); border-radius: 999px;
       background: var(--bg-canvas); font-size: 13px; font-family: inherit; color: var(--text-primary); transition: all 0.16s;
     }
     .global-search-input:focus {
-      outline: none; width: 280px; background: var(--bg-surface);
+      outline: none; background: var(--bg-surface);
       border-color: var(--accent, #10b981); box-shadow: 0 0 0 3px var(--accent-glow, rgba(16, 185, 129, 0.16));
     }
     .global-search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; display: flex; }
@@ -879,6 +881,7 @@
     @media (max-width: 1024px) {
       .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .global-search { display: none; }
     }
     @media (max-width: 820px) {
       .crm-sidebar { top: 0; bottom: 0; left: 0; border-radius: 0; transform: translateX(-100%); box-shadow: var(--shadow-md); }
@@ -896,8 +899,9 @@
       .crm-topbar { margin: 8px 10px 0; padding: 10px 12px; gap: 8px; }
       .topbar-left { flex: 1 1 100%; }
       .topbar-left .page-heading { font-size: 15px; white-space: normal; overflow: visible; text-overflow: unset; line-height: 1.3; }
-      .topbar-right { width: 100%; justify-content: flex-end; }
-      .topbar-actions { width: 100%; justify-content: flex-end; flex-wrap: wrap; gap: 6px; }
+      .topbar-right { width: 100%; }
+      .topbar-actions { width: 100%; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+      .topbar-utility-group { margin-left: auto; gap: 6px; }
       .topbar-actions .btn-sm { padding: 6px 10px; font-size: 12px; }
       .card-header { padding: 14px 16px; }
       .card-body { padding: 16px; }
@@ -1035,33 +1039,35 @@
 
         <div class="topbar-actions">
           @yield('actions')
-          <button type="button" class="theme-toggle-btn" id="themeToggleBtn" data-toggle-url="{{ route_url('profile/theme') }}" title="Toggle Night Mode" aria-label="Toggle Night Mode">
-            <svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-            <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-          </button>
-
-          <div class="topbar-dropdown">
-            <button type="button" class="icon-btn" id="notifBellBtn" title="Tasks &amp; Alerts" data-notif-url="{{ route_url('notifications') }}">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-              <span class="notif-dot" id="notifDot"></span>
+          <div class="topbar-utility-group">
+            <button type="button" class="theme-toggle-btn" id="themeToggleBtn" data-toggle-url="{{ route_url('profile/theme') }}" title="Toggle Night Mode" aria-label="Toggle Night Mode">
+              <svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+              <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
             </button>
-            <div class="topbar-dropdown-menu" id="notifMenu" style="width:320px;">
-              <div class="dropdown-head">
-                <span>Follow-Ups &amp; Alerts</span>
-                <a href="{{ route_url('tasks') }}" style="font-size:11.5px;">All Tasks</a>
-              </div>
-              <div id="notifList"><div class="dropdown-item" style="color:var(--text-muted);">Loading...</div></div>
-            </div>
-          </div>
 
-          <div class="topbar-dropdown">
-            <button type="button" class="btn btn-primary btn-sm" id="quickCreateBtn">+ Quick New &#9662;</button>
-            <div class="topbar-dropdown-menu" id="quickCreateMenu" style="min-width:190px;">
-              <div class="dropdown-head">Create Record</div>
-              <a href="{{ route_url('leads/create') }}" class="dropdown-item"><span>&#9733; New Lead</span></a>
-              <a href="{{ route_url('contacts/create') }}" class="dropdown-item"><span>&#9786; New Contact</span></a>
-              <a href="{{ route_url('companies/create') }}" class="dropdown-item"><span>&#9962; New Company</span></a>
-              <a href="{{ route_url('deals/create') }}" class="dropdown-item"><span>&#9670; New Deal</span></a>
+            <div class="topbar-dropdown">
+              <button type="button" class="icon-btn" id="notifBellBtn" title="Tasks &amp; Alerts" data-notif-url="{{ route_url('notifications') }}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <span class="notif-dot" id="notifDot"></span>
+              </button>
+              <div class="topbar-dropdown-menu" id="notifMenu" style="width:320px;">
+                <div class="dropdown-head">
+                  <span>Follow-Ups &amp; Alerts</span>
+                  <a href="{{ route_url('tasks') }}" style="font-size:11.5px;">All Tasks</a>
+                </div>
+                <div id="notifList"><div class="dropdown-item" style="color:var(--text-muted);">Loading...</div></div>
+              </div>
+            </div>
+
+            <div class="topbar-dropdown">
+              <button type="button" class="btn btn-primary btn-sm" id="quickCreateBtn">+ Quick New &#9662;</button>
+              <div class="topbar-dropdown-menu" id="quickCreateMenu" style="min-width:190px;">
+                <div class="dropdown-head">Create Record</div>
+                <a href="{{ route_url('leads/create') }}" class="dropdown-item"><span>&#9733; New Lead</span></a>
+                <a href="{{ route_url('contacts/create') }}" class="dropdown-item"><span>&#9786; New Contact</span></a>
+                <a href="{{ route_url('companies/create') }}" class="dropdown-item"><span>&#9962; New Company</span></a>
+                <a href="{{ route_url('deals/create') }}" class="dropdown-item"><span>&#9670; New Deal</span></a>
+              </div>
             </div>
           </div>
         </div>

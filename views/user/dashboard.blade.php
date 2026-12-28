@@ -85,6 +85,15 @@
     width: 10px; height: 10px; border-radius: 50%; background: var(--primary);
     box-shadow: 0 0 0 3px var(--primary-soft); margin-top: 5px; flex-shrink: 0; z-index: 1;
   }
+  @media (max-width: 560px) {
+    .hero-strip { padding: 16px; gap: 12px; }
+    .hero-title { font-size: 18px; }
+    .hero-actions { width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+    .hero-btn { text-align: center; }
+    .kpi-card { padding: 15px 16px; }
+    .kpi-value { font-size: 24px; }
+    .task-item > div { min-width: 0; }
+  }
 </style>
 @endsection
 

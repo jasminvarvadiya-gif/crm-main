@@ -31,6 +31,7 @@
     }
     .auth-split {
       min-height: 100vh;
+      min-height: 100dvh;
       display: grid;
       grid-template-columns: 1.05fr 1fr;
     }
@@ -79,10 +80,9 @@
     .form-group { margin-bottom: 16px; }
     .form-label { display: block; font-size: 13.5px; font-weight: 600; color: #374151; margin-bottom: 6px; }
     .form-control {
-      width: 100%; padding: 11px 13px; border: 1px solid #d1d5db; border-radius: 9px;
-      font-size: 14px; font-family: inherit; background: #fff; color: var(--text-primary);
+      width: 100%; max-width: 100%; min-width: 0; padding: 11px 13px; border: 1px solid #d1d5db; border-radius: 9px;
+      font-size: 15px; font-family: inherit; background: #fff; color: var(--text-primary);
       transition: border-color 0.15s, box-shadow 0.15s;
-    }
     }
     .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79,70,229,0.14); }
     .btn {
@@ -95,11 +95,21 @@
     .alert { padding: 11px 14px; border-radius: 9px; margin-bottom: 16px; font-weight: 500; font-size: 13px; border: 1px solid transparent; }
     .alert-success { background: var(--success-soft); border-color: #99f6e4; color: #115e59; }
     .alert-error { background: var(--danger-soft); border-color: #fecdd3; color: #9f1239; }
+    .mobile-auth-brand { display: none; align-items: center; gap: 10px; margin-bottom: 20px; }
+    @media (max-width: 1024px) {
+      .auth-showcase { padding: 36px; }
+      .showcase-title { font-size: 32px; }
+    }
     @media (max-width: 900px) {
       .auth-split { grid-template-columns: 1fr; }
       .auth-showcase { display: none; }
-      .auth-panel { min-height: 100vh; background: #f6f7f9; }
-      .auth-box { background: #fff; padding: 30px; border-radius: 16px; border: 1px solid var(--border); box-shadow: 0 10px 28px rgba(17,24,39,0.06); }
+      .auth-panel { min-height: 100vh; min-height: 100dvh; background: #f6f7f9; padding: 24px 16px; }
+      .auth-box { background: #fff; padding: 28px 24px; border-radius: 16px; border: 1px solid var(--border); box-shadow: 0 10px 28px rgba(17,24,39,0.06); }
+      .mobile-auth-brand { display: flex; }
+    }
+    @media (max-width: 480px) {
+      .auth-panel { padding: 16px 12px; }
+      .auth-box { padding: 22px 18px; border-radius: 14px; }
     }
   </style>
   @yield('styles')
@@ -168,6 +178,24 @@
 
     <section class="auth-panel">
       <div class="auth-box">
+        <div class="mobile-auth-brand">
+          <svg width="34" height="34" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="saAuthMobGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#10b981"/>
+                <stop offset="100%" stop-color="#0f766e"/>
+              </linearGradient>
+            </defs>
+            <rect width="40" height="40" rx="11" fill="url(#saAuthMobGrad)"/>
+            <path d="M9 27L16 20L21 24L31 12" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="31" cy="12" r="2.8" fill="#fde68a"/>
+            <circle cx="9" cy="27" r="2" fill="#d1fae5"/>
+          </svg>
+          <div>
+            <div style="font-size:16px;font-weight:800;letter-spacing:-0.02em;color:var(--text-primary);line-height:1.2;">AmplifyCRM</div>
+            <div style="font-size:11.5px;color:var(--text-muted);">Social Amplifiers</div>
+          </div>
+        </div>
         @if (!empty($flash))
           @foreach ($flash as $type => $messages)
             @foreach ($messages as $msg)
