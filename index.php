@@ -27,6 +27,7 @@ require_once __DIR__ . '/models/Deal.php';
 require_once __DIR__ . '/models/Task.php';
 require_once __DIR__ . '/models/Activity.php';
 require_once __DIR__ . '/models/Notification.php';
+require_once __DIR__ . '/models/Chat.php';
 require_once __DIR__ . '/models/Report.php';
 require_once __DIR__ . '/models/CustomField.php';
 require_once __DIR__ . '/models/AdminSettings.php';
@@ -45,6 +46,7 @@ require_once __DIR__ . '/controllers/AdminController.php';
 require_once __DIR__ . '/controllers/ProfileController.php';
 require_once __DIR__ . '/controllers/SearchController.php';
 require_once __DIR__ . '/controllers/NotificationController.php';
+require_once __DIR__ . '/controllers/ChatController.php';
 
 Auth::startSession();
 Firewall::enforce();
@@ -83,6 +85,8 @@ $routes = [
         'deals/edit'             => [DealController::class, 'edit'],
         'tasks'                  => [TaskController::class, 'index'],
         'activities'             => [ActivityController::class, 'index'],
+        'chat'                   => [ChatController::class, 'index'],
+        'chat/poll'              => [ChatController::class, 'poll'],
         'reports'                => [ReportController::class, 'index'],
         'reports/export'         => [ReportController::class, 'exportCsv'],
         'search'                 => [SearchController::class, 'index'],
@@ -114,6 +118,7 @@ $routes = [
         'tasks/toggle'                => [TaskController::class, 'toggle'],
         'tasks/delete'                => [TaskController::class, 'delete'],
         'activities/store'            => [ActivityController::class, 'store'],
+        'chat/send'                   => [ChatController::class, 'send'],
         'reports/targets/save'        => [ReportController::class, 'saveTarget'],
         'notifications/read'          => [NotificationController::class, 'markRead'],
         'profile/update'              => [ProfileController::class, 'updateInfo'],

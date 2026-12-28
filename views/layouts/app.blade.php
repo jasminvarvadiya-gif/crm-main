@@ -1065,6 +1065,14 @@
         <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
         Activities Timeline
       </a>
+      @php $chatUnread = Chat::totalUnread((int)$user['id']); @endphp
+      <a class="nav-link {{ ($activeNav ?? '') === 'chat' ? 'active' : '' }}" href="{{ route_url('chat') }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Team Chat
+        @if ($chatUnread > 0)
+          <span class="badge badge-danger" style="margin-left:auto;padding:1px 7px;font-size:10px;">{{ $chatUnread }}</span>
+        @endif
+      </a>
       <a class="nav-link {{ ($activeNav ?? '') === 'reports' ? 'active' : '' }}" href="{{ route_url('reports') }}">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
         Reports &amp; Analytics

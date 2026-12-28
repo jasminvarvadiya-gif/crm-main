@@ -365,4 +365,23 @@ CREATE TABLE `sales_targets` (
   CONSTRAINT `fk_targets_creator` FOREIGN KEY (`created_by`) REFERENCES `users`(`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
+-- ----------------------------------------------------------------------------
+-- 15. INTERNAL TEAM CHAT MESSAGES (Connects Admin, Manager & Member Panels)
+-- ----------------------------------------------------------------------------
+DROP TABLE IF EXISTS `chat_messages`;
+CREATE TABLE `chat_messages` (
+  `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `sender_id` INT UNSIGNED NOT NULL,
+  `receiver_id` INT UNSIGNED NULL COMMENT 'NULL = Shared #All-Team channel',
+  `channel` ENUM('team', 'direct') NOT NULL DEFAULT 'direct',
+  `message` TEXT NOT NULL,
+  `is_read` TINYINT(1) NOT NULL DEFAULT 0,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX `idx_chat_channel` (`channel`, `created_at`),
+  INDEX `idx_chat_pair` (`sender_id`, `receiver_id`, `created_at`),
+  INDEX `idx_chat_unread` (`receiver_id`, `is_read`),
+  CONSTRAINT `fk_chat_sender` FOREIGN KEY (`sender_id`) REFERENCES `users`(`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_chat_receiver` FOREIGN KEY (`receiver_id`) REFERENCES `users`(`id`) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 SET FOREIGN_KEY_CHECKS = 1;
