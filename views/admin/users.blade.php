@@ -2,8 +2,32 @@
 
 @section('heading', 'Admin · Users & 3-Level Role Hierarchy')
 
+@section('styles')
+<style>
+  .admin-users-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    gap: 20px;
+    align-items: start;
+  }
+  .admin-users-grid > .card { min-width: 0; margin-bottom: 0; }
+  .active-toggle-group {
+    display: flex;
+    align-items: center;
+    padding-top: 24px;
+  }
+  @media (max-width: 1100px) {
+    .admin-users-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 768px) {
+    .active-toggle-group { padding-top: 4px; }
+    .admin-users-submit { width: 100%; }
+  }
+</style>
+@endsection
+
 @section('content')
-  <div class="grid grid-2">
+  <div class="admin-users-grid">
     <div class="card">
       <div class="card-header"><h3 class="card-title">Create User Account</h3></div>
       <div class="card-body">
@@ -47,19 +71,22 @@
               <label class="form-label">Phone</label>
               <input type="text" name="phone" class="form-control">
             </div>
-            <div class="form-group" style="display:flex;align-items:center;padding-top:22px;">
-              <label style="display:flex;align-items:center;gap:8px;font-weight:600;">
+            <div class="form-group active-toggle-group">
+              <label style="display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer;">
                 <input type="checkbox" name="is_active" value="1" checked> Active Account
               </label>
             </div>
           </div>
-          <button type="submit" class="btn btn-primary">Create User</button>
+          <button type="submit" class="btn btn-primary admin-users-submit">Create User</button>
         </form>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-header"><h3 class="card-title">Organizational Hierarchy Tree</h3></div>
+      <div class="card-header">
+        <h3 class="card-title">Organizational Hierarchy Tree</h3>
+        <span class="badge badge-gray">{{ count($users) }} Users</span>
+      </div>
       <div class="card-body">
         <div class="table-wrap">
           <table class="crm-table">
@@ -67,9 +94,9 @@
             <tbody>
               @foreach ($users as $u)
                 <tr>
-                  <td>
+                  <td style="min-width:170px;">
                     <strong>{{ $u['name'] }}</strong>
-                    <div style="font-size:12px;color:var(--text-muted);">{{ $u['email'] }} · {{ $u['job_title'] ?: '' }}</div>
+                    <div style="font-size:12px;color:var(--text-muted);word-break:break-word;">{{ $u['email'] }}{{ $u['job_title'] ? ' · ' . $u['job_title'] : '' }}</div>
                   </td>
                   <td>
                     <span class="badge badge-{{ $u['role'] === 'admin' ? 'warning' : ($u['role'] === 'manager' ? 'info' : 'primary') }}">

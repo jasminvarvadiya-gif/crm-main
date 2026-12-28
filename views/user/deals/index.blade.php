@@ -12,6 +12,7 @@
     display: flex;
     gap: 14px;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
     padding-bottom: 14px;
     align-items: flex-start;
   }
@@ -24,6 +25,9 @@
     padding: 11px;
     flex-shrink: 0;
     transition: background 0.15s, border-color 0.15s;
+  }
+  @media (max-width: 560px) {
+    .kanban-col { min-width: 260px; width: 260px; }
   }
   .kanban-col-header {
     display: flex;

@@ -45,7 +45,7 @@
           @foreach ($activities as $act)
             <div class="timeline-item">
               <div class="timeline-dot"></div>
-              <div style="flex:1;">
+              <div style="flex:1;min-width:0;">
                 <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
                   <strong>{{ $act['subject'] }}</strong>
                   <div>

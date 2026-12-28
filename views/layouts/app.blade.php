@@ -582,6 +582,7 @@
     .card-body { padding: 20px; }
 
     .grid { display: grid; gap: 18px; }
+    .grid > * { min-width: 0; }
     .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -625,7 +626,7 @@
     .btn-sm { padding: 6px 11px; font-size: 12px; }
 
     /* ---- Tables ---- */
-    .table-wrap { overflow-x: auto; }
+    .table-wrap { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
     table.crm-table {
       width: 100%;
       border-collapse: collapse;
@@ -677,11 +678,13 @@
 
     /* ---- Forms ---- */
     .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-    .form-group { margin-bottom: 14px; }
+    .form-group { margin-bottom: 14px; min-width: 0; }
     .form-group.full { grid-column: 1 / -1; }
     .form-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
     .form-control {
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
       padding: 9px 12px;
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-sm);
@@ -986,6 +989,9 @@
     .theme-toggle-btn:hover { background: var(--bg-subtle); color: var(--primary); }
     .avatar-img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
 
+    @media (max-width: 1100px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
     @media (max-width: 1024px) {
       .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -995,11 +1001,26 @@
       .crm-sidebar.open { transform: translateX(0); }
       .sidebar-overlay.open { display: block; }
       .crm-main { margin-left: 0; }
-      .crm-topbar { margin: 10px 14px 0; top: 10px; padding: 10px 14px; border-radius: 14px; }
+      .crm-topbar { margin: 10px 14px 0; top: 10px; padding: 10px 14px; border-radius: 14px; flex-wrap: wrap; gap: 10px; }
+      .global-search { display: none; }
       .crm-content { padding: 18px 16px 28px; }
-      .mobile-menu-btn { display: inline-flex; }
+      .mobile-menu-btn { display: inline-flex; flex-shrink: 0; }
       .role-chip { display: none; }
       .grid-2, .grid-3, .grid-4, .form-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .crm-topbar { margin: 8px 10px 0; padding: 10px 12px; gap: 8px; }
+      .topbar-left { flex: 1 1 100%; }
+      .topbar-left .page-heading { font-size: 15px; white-space: normal; overflow: visible; text-overflow: unset; line-height: 1.3; }
+      .topbar-right { width: 100%; justify-content: flex-end; }
+      .topbar-actions { width: 100%; justify-content: flex-end; flex-wrap: wrap; gap: 6px; }
+      .topbar-actions .btn-sm { padding: 6px 10px; font-size: 12px; }
+      .card-header { padding: 14px 16px; }
+      .card-body { padding: 16px; }
+      .filter-bar { padding: 10px; gap: 8px; }
+      .filter-bar .form-control { width: 100%; min-width: 0; }
+      .filter-bar .btn { flex: 1 1 auto; }
+      .crm-drawer { width: 100vw; max-width: 100vw; }
     }
   </style>
   @yield('styles')
