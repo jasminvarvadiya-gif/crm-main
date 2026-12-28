@@ -265,6 +265,21 @@ final class LeadController
         Response::redirect(route_url('leads'));
     }
 
+    public static function autoAssign(): void
+    {
+        $user = Auth::requireAuth();
+        Csrf::verifyOrAbort();
+
+        if (!RBAC::isManagerOrAdmin($user)) {
+            Response::flash('error', 'Only Managers and Administrators can run round-robin assignment.');
+            Response::redirect(route_url('leads'));
+        }
+
+        $count = Lead::roundRobinAssign($user);
+        Response::flash('success', "Round-robin assigned {$count} new lead(s) evenly across active team members.");
+        Response::redirect(route_url('leads'));
+    }
+
     public static function delete(): void
     {
         $user = Auth::requireAuth();

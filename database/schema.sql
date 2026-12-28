@@ -349,4 +349,39 @@ CREATE TABLE `security_logs` (
   CONSTRAINT `fk_seclogs_user` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
+-- ----------------------------------------------------------------------------
+-- 14. MONTHLY SALES TARGETS / QUOTAS (Analytics & Management)
+-- ----------------------------------------------------------------------------
+DROP TABLE IF EXISTS `sales_targets`;
+CREATE TABLE `sales_targets` (
+  `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `user_id` INT UNSIGNED NOT NULL,
+  `target_month` CHAR(7) NOT NULL COMMENT 'YYYY-MM',
+  `target_amount` DECIMAL(15, 2) NOT NULL DEFAULT 0.00,
+  `created_by` INT UNSIGNED NULL,
+  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY `uniq_user_month` (`user_id`, `target_month`),
+  CONSTRAINT `fk_targets_user` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_targets_creator` FOREIGN KEY (`created_by`) REFERENCES `users`(`id`) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+-- ----------------------------------------------------------------------------
+-- 15. INTERNAL TEAM CHAT MESSAGES (Connects Admin, Manager & Member Panels)
+-- ----------------------------------------------------------------------------
+DROP TABLE IF EXISTS `chat_messages`;
+CREATE TABLE `chat_messages` (
+  `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `sender_id` INT UNSIGNED NOT NULL,
+  `receiver_id` INT UNSIGNED NULL COMMENT 'NULL = Shared #All-Team channel',
+  `channel` ENUM('team', 'direct') NOT NULL DEFAULT 'direct',
+  `message` TEXT NOT NULL,
+  `is_read` TINYINT(1) NOT NULL DEFAULT 0,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX `idx_chat_channel` (`channel`, `created_at`),
+  INDEX `idx_chat_pair` (`sender_id`, `receiver_id`, `created_at`),
+  INDEX `idx_chat_unread` (`receiver_id`, `is_read`),
+  CONSTRAINT `fk_chat_sender` FOREIGN KEY (`sender_id`) REFERENCES `users`(`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_chat_receiver` FOREIGN KEY (`receiver_id`) REFERENCES `users`(`id`) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 SET FOREIGN_KEY_CHECKS = 1;

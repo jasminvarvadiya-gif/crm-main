@@ -66,7 +66,12 @@
                       {{ strtoupper($c['status']) }}
                     </span>
                   </td>
-                  <td>{{ $c['owner_name'] ?? 'Unassigned' }}</td>
+                  <td>
+                    <span class="owner-pill">
+                      <span class="mini-avatar">{{ strtoupper(substr($c['owner_name'] ?? 'UN', 0, 2)) }}</span>
+                      <span>{{ $c['owner_name'] ?? 'Unassigned' }}</span>
+                    </span>
+                  </td>
                   <td style="white-space:nowrap;">
                     <button
                       type="button"

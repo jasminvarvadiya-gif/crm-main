@@ -157,4 +157,128 @@ final class Report extends BaseModel
             'deals'     => $dStmt->fetchAll(),
         ];
     }
+
+    /**
+     * 6-Month Won Revenue & Deal Count Trend (for inline SVG bar chart).
+     */
+    public static function monthlyRevenueTrend(array $user, int $months = 6): array
+    {
+        [$dealScope, $dealParams] = RBAC::scopeSql('d.owner_id', $user);
+        $months = max(3, min(12, $months));
+        $startMonth = date('Y-m-01', strtotime('-' . ($months - 1) . ' months'));
+
+        $stmt = self::db()->prepare(
+            "SELECT DATE_FORMAT(COALESCE(d.closed_at, d.created_at), '%Y-%m') AS ym,
+                    COUNT(d.id) AS deal_count,
+                    COALESCE(SUM(d.value), 0) AS revenue
+             FROM deals d
+             JOIN pipeline_stages ps ON ps.id = d.stage_id
+             WHERE {$dealScope}
+               AND d.deleted_at IS NULL
+               AND ps.stage_type = 'won'
+               AND COALESCE(d.closed_at, d.created_at) >= ?
+             GROUP BY ym
+             ORDER BY ym ASC"
+        );
+        $stmt->execute(array_merge($dealParams, [$startMonth]));
+        $rows = [];
+        foreach ($stmt->fetchAll() as $r) {
+            $rows[$r['ym']] = $r;
+        }
+
+        $series = [];
+        for ($i = $months - 1; $i >= 0; $i--) {
+            $ts = strtotime("-{$i} months");
+            $ym = date('Y-m', $ts);
+            $series[] = [
+                'ym'         => $ym,
+                'label'      => date('M', $ts),
+                'deal_count' => (int)($rows[$ym]['deal_count'] ?? 0),
+                'revenue'    => (float)($rows[$ym]['revenue'] ?? 0),
+            ];
+        }
+        return $series;
+    }
+
+    /**
+     * Win / Loss / Open Deal Summary & Win Rate % (for inline SVG donut chart).
+     */
+    public static function winLossSummary(array $user): array
+    {
+        [$dealScope, $dealParams] = RBAC::scopeSql('d.owner_id', $user);
+        $stmt = self::db()->prepare(
+            "SELECT ps.stage_type,
+                    COUNT(d.id) AS cnt,
+                    COALESCE(SUM(d.value), 0) AS total_val
+             FROM deals d
+             JOIN pipeline_stages ps ON ps.id = d.stage_id
+             WHERE {$dealScope} AND d.deleted_at IS NULL
+             GROUP BY ps.stage_type"
+        );
+        $stmt->execute($dealParams);
+        $out = [
+            'won'  => ['cnt' => 0, 'val' => 0.0],
+            'lost' => ['cnt' => 0, 'val' => 0.0],
+            'open' => ['cnt' => 0, 'val' => 0.0],
+        ];
+        foreach ($stmt->fetchAll() as $r) {
+            $k = $r['stage_type'];
+            if (isset($out[$k])) {
+                $out[$k] = ['cnt' => (int)$r['cnt'], 'val' => (float)$r['total_val']];
+            }
+        }
+        $closed = $out['won']['cnt'] + $out['lost']['cnt'];
+        $out['win_rate'] = $closed > 0 ? round(($out['won']['cnt'] / $closed) * 100, 1) : 0.0;
+        $out['total_cnt'] = $out['won']['cnt'] + $out['lost']['cnt'] + $out['open']['cnt'];
+        return $out;
+    }
+
+    /**
+     * Monthly Sales Targets / Quotas vs Live Won Revenue (scoped by RBAC hierarchy).
+     */
+    public static function salesTargets(array $user, ?string $month = null): array
+    {
+        $month = ($month && preg_match('/^\d{4}-\d{2}$/', $month)) ? $month : date('Y-m');
+        [$userScope, $userParams] = RBAC::scopeSql('u.id', $user);
+
+        $stmt = self::db()->prepare(
+            "SELECT u.id AS user_id, u.name, u.role, u.job_title,
+                    COALESCE(st.target_amount, 0) AS target_amount,
+                    (SELECT COALESCE(SUM(d.value), 0)
+                     FROM deals d
+                     JOIN pipeline_stages ps ON ps.id = d.stage_id
+                     WHERE d.owner_id = u.id
+                       AND d.deleted_at IS NULL
+                       AND ps.stage_type = 'won'
+                       AND DATE_FORMAT(COALESCE(d.closed_at, d.created_at), '%Y-%m') = ?) AS achieved_amount
+             FROM users u
+             LEFT JOIN sales_targets st ON st.user_id = u.id AND st.target_month = ?
+             WHERE {$userScope} AND u.is_active = 1
+             ORDER BY achieved_amount DESC, u.name ASC"
+        );
+        $stmt->execute(array_merge([$month, $month], $userParams));
+        $rows = $stmt->fetchAll();
+
+        foreach ($rows as &$row) {
+            $target = (float)$row['target_amount'];
+            $achieved = (float)$row['achieved_amount'];
+            $row['attainment_pct'] = $target > 0 ? round(($achieved / $target) * 100, 1) : 0.0;
+        }
+        unset($row);
+
+        return $rows;
+    }
+
+    /**
+     * Create or update a user's monthly sales target.
+     */
+    public static function saveTarget(int $userId, string $month, float $amount, int $actorId): void
+    {
+        $stmt = self::db()->prepare(
+            'INSERT INTO sales_targets (user_id, target_month, target_amount, created_by)
+             VALUES (?, ?, ?, ?)
+             ON DUPLICATE KEY UPDATE target_amount = VALUES(target_amount), created_by = VALUES(created_by)'
+        );
+        $stmt->execute([$userId, $month, max(0, $amount), $actorId]);
+    }
 }
