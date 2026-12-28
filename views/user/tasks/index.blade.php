@@ -76,8 +76,8 @@
                 @foreach ($tasks as $t)
                   @php $isOverdue = in_array($t['status'], ['pending','in_progress'], true) && strtotime($t['due_date']) < time(); @endphp
                   <tr>
-                    <td>
-                      <strong>{{ $t['title'] }}</strong>
+                    <td style="min-width:170px;">
+                      <strong style="word-break:break-word;">{{ $t['title'] }}</strong>
                       <div style="font-size:12px;color:var(--text-muted);">{{ ucfirst(str_replace('_', ' ', $t['task_type'])) }} · {{ ucfirst($t['priority']) }}</div>
                     </td>
                     <td style="color:{{ $isOverdue ? 'var(--danger)' : 'inherit' }};font-weight:{{ $isOverdue ? '700' : '400' }};">

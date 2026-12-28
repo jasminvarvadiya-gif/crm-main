@@ -30,7 +30,11 @@
     position: relative;
     z-index: 2;
   }
-  .profile-identity { display: flex; align-items: flex-start; gap: 18px; flex-wrap: wrap; }
+  .profile-identity { display: flex; align-items: flex-start; gap: 18px; flex-wrap: wrap; min-width: 0; }
+  @media (max-width: 560px) {
+    .profile-hero-body { padding: 12px 16px 18px; }
+    .profile-avatar-wrap { width: 78px; height: 78px; margin-top: -42px; }
+  }
   .profile-avatar-wrap {
     position: relative;
     width: 96px;

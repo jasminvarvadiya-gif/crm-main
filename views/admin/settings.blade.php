@@ -2,8 +2,54 @@
 
 @section('heading', 'Admin · Settings, Stages, Sources & Custom Fields')
 
+@section('styles')
+<style>
+  .admin-settings-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
+    margin-bottom: 20px;
+  }
+  .admin-settings-grid > .card { min-width: 0; margin-bottom: 0; }
+  .inline-add-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .inline-add-bar .form-control { flex: 1 1 150px; min-width: 0; width: auto; }
+  .inline-add-bar .stage-prob { flex: 0 1 92px; }
+  .inline-add-bar .stage-type { flex: 0 1 115px; }
+  .color-input-sm {
+    height: 38px;
+    width: 46px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .theme-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+    gap: 8px;
+    margin-top: 6px;
+  }
+  @media (max-width: 1080px) {
+    .admin-settings-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .inline-add-bar .form-control,
+    .inline-add-bar .stage-prob,
+    .inline-add-bar .stage-type { flex: 1 1 100%; width: 100%; }
+    .admin-save-btn { width: 100%; }
+  }
+</style>
+@endsection
+
 @section('content')
-  <div class="grid grid-2">
+  <div class="admin-settings-grid">
     <div class="card">
       <div class="card-header"><h3 class="card-title">System Settings</h3></div>
       <div class="card-body">
@@ -37,7 +83,7 @@
           </div>
           <div class="form-group" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
             <label class="form-label">Project-Wide Color Theme</label>
-            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:6px;">
+            <div class="theme-grid">
               @php
                 $activeTheme = $settings['project_color_theme'] ?? 'role';
                 $themes = [
@@ -59,12 +105,12 @@
                 </label>
               @endforeach
             </div>
-            <div style="display:flex;align-items:center;gap:10px;margin-top:10px;">
+            <div style="display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap;">
               <label class="form-label" style="margin:0;">Custom Color:</label>
-              <input type="color" name="custom_primary_color" value="{{ $settings['custom_primary_color'] ?? '#0f4c45' }}" style="height:34px;width:48px;border:1px solid var(--border);border-radius:6px;cursor:pointer;">
+              <input type="color" name="custom_primary_color" value="{{ $settings['custom_primary_color'] ?? '#0f4c45' }}" class="color-input-sm">
             </div>
           </div>
-          <button type="submit" class="btn btn-primary" style="margin-top:10px;">Save Settings</button>
+          <button type="submit" class="btn btn-primary admin-save-btn" style="margin-top:10px;">Save Settings</button>
         </form>
       </div>
     </div>
@@ -72,10 +118,10 @@
     <div class="card">
       <div class="card-header"><h3 class="card-title">Lead Sources</h3></div>
       <div class="card-body">
-        <form method="POST" action="{{ route_url('admin/sources/store') }}" class="filter-bar">
+        <form method="POST" action="{{ route_url('admin/sources/store') }}" class="inline-add-bar">
           @csrf
           <input type="text" name="name" class="form-control" required placeholder="New Lead Source name">
-          <input type="color" name="color" value="#0ea5e9" style="height:36px;width:44px;border:1px solid var(--border);border-radius:6px;">
+          <input type="color" name="color" value="#0ea5e9" class="color-input-sm">
           <button type="submit" class="btn btn-primary btn-sm">Add Source</button>
         </form>
         <div class="table-wrap">
@@ -104,20 +150,20 @@
     </div>
   </div>
 
-  <div class="grid grid-2">
+  <div class="admin-settings-grid">
     <div class="card">
       <div class="card-header"><h3 class="card-title">Sales Pipeline Stages</h3></div>
       <div class="card-body">
-        <form method="POST" action="{{ route_url('admin/stages/store') }}" class="filter-bar">
+        <form method="POST" action="{{ route_url('admin/stages/store') }}" class="inline-add-bar">
           @csrf
           <input type="text" name="name" class="form-control" required placeholder="Stage name">
-          <input type="number" name="probability" class="form-control" style="min-width:90px;width:90px;" value="50" min="0" max="100" title="Win %">
-          <select name="stage_type" class="form-control" style="min-width:100px;">
+          <input type="number" name="probability" class="form-control stage-prob" value="50" min="0" max="100" title="Win %">
+          <select name="stage_type" class="form-control stage-type">
             <option value="open">Open</option>
             <option value="won">Won</option>
             <option value="lost">Lost</option>
           </select>
-          <input type="color" name="color" value="#6366f1" style="height:36px;width:44px;border:1px solid var(--border);border-radius:6px;">
+          <input type="color" name="color" value="#6366f1" class="color-input-sm">
           <button type="submit" class="btn btn-primary btn-sm">Add Stage</button>
         </form>
         <div class="table-wrap">
@@ -181,7 +227,7 @@
               <input type="text" name="options_raw" class="form-control" placeholder="Tier A, Tier B, Tier C">
             </div>
           </div>
-          <button type="submit" class="btn btn-primary btn-sm">Add Custom Field</button>
+          <button type="submit" class="btn btn-primary btn-sm admin-save-btn">Add Custom Field</button>
         </form>
 
         <div class="table-wrap">
