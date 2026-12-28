@@ -20,6 +20,9 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
   }
+  @media (max-width: 380px) {
+    .quick-login-grid { grid-template-columns: 1fr; }
+  }
   .quick-role-btn {
     padding: 9px 10px;
     border-radius: 9px;

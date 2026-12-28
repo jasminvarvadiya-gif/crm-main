@@ -7,7 +7,7 @@
     <div class="card-body">
       <form method="GET" action="{{ BASE_URL }}/index.php" class="filter-bar" style="margin-bottom:0;">
         <input type="hidden" name="r" value="search">
-        <input type="text" name="q" class="form-control" style="flex:1;min-width:240px;" value="{{ $query }}" placeholder="Search leads, contacts, companies, or deals by name, email, or phone...">
+        <input type="text" name="q" class="form-control" style="flex:1 1 200px;min-width:0;" value="{{ $query }}" placeholder="Search leads, contacts, companies, or deals by name, email, or phone...">
         <button type="submit" class="btn btn-primary btn-sm">Search</button>
       </form>
     </div>
