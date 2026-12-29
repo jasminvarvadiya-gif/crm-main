@@ -76,4 +76,65 @@ final class User extends BaseModel
         $stmt = self::db()->prepare('DELETE FROM users WHERE id = ? AND id != 1');
         $stmt->execute([$id]);
     }
+
+    public static function updateProfile(int $id, array $data): void
+    {
+        self::db()->prepare(
+            'UPDATE users
+             SET name = ?, phone = ?, job_title = ?, department = ?, location = ?, bio = ?, avatar_color = ?
+             WHERE id = ?'
+        )->execute([
+            $data['name'],
+            $data['phone'] ?: null,
+            $data['job_title'] ?: null,
+            $data['department'] ?: null,
+            $data['location'] ?: null,
+            $data['bio'] ?: null,
+            $data['avatar_color'] ?: '#0f4c45',
+            $id,
+        ]);
+    }
+
+    public static function updateAvatar(int $id, ?string $avatarPath): void
+    {
+        self::db()->prepare('UPDATE users SET avatar_path = ? WHERE id = ?')->execute([$avatarPath, $id]);
+    }
+
+    public static function updatePreferences(int $id, string $themeMode, string $themeColor, ?string $customColor, int $notifyEmail, int $notifyTasks): void
+    {
+        self::db()->prepare(
+            'UPDATE users SET theme_mode = ?, theme_color = ?, custom_color = ?, notify_email = ?, notify_tasks = ? WHERE id = ?'
+        )->execute([$themeMode, $themeColor, $customColor, $notifyEmail, $notifyTasks, $id]);
+    }
+
+    public static function updateThemeMode(int $id, string $themeMode): void
+    {
+        self::db()->prepare('UPDATE users SET theme_mode = ? WHERE id = ?')->execute([$themeMode, $id]);
+    }
+
+    public static function updatePassword(int $id, string $newPassword): void
+    {
+        self::db()->prepare('UPDATE users SET password_hash = ? WHERE id = ?')
+            ->execute([password_hash($newPassword, PASSWORD_DEFAULT), $id]);
+    }
+
+    public static function securityLogsFor(int $id, int $limit = 10): array
+    {
+        $stmt = self::db()->prepare("SELECT event_type, ip_address, details, created_at FROM security_logs WHERE user_id = ? ORDER BY created_at DESC LIMIT {$limit}");
+        $stmt->execute([$id]);
+        return $stmt->fetchAll();
+    }
+
+    public static function directoryFor(array $user): array
+    {
+        if ($user['role'] === ROLE_ADMIN) {
+            return self::db()->query("SELECT id, name, email, role, job_title, avatar_color, avatar_path FROM users WHERE is_active = 1 ORDER BY FIELD(role,'admin','manager','member'), name LIMIT 12")->fetchAll();
+        }
+        if ($user['role'] === ROLE_MANAGER) {
+            $stmt = self::db()->prepare('SELECT id, name, email, role, job_title, avatar_color, avatar_path FROM users WHERE manager_id = ? AND is_active = 1 ORDER BY name');
+            $stmt->execute([(int)$user['id']]);
+            return $stmt->fetchAll();
+        }
+        return [];
+    }
 }

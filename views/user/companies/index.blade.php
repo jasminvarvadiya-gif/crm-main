@@ -6,90 +6,456 @@
   <a href="{{ route_url('companies/create') }}" class="btn btn-primary btn-sm">+ New Company</a>
 @endsection
 
-@section('content')
-  <div class="card">
-    <div class="card-body">
-      <form method="GET" action="{{ BASE_URL }}/index.php" class="filter-bar">
-        <input type="hidden" name="r" value="companies">
-        <input type="text" name="search" class="form-control" value="{{ $search }}" placeholder="Search company, industry, city...">
-        <button type="submit" class="btn btn-outline">Search</button>
-        <a href="{{ route_url('companies') }}" class="btn btn-outline">Reset</a>
-      </form>
+@section('styles')
+<style>
+  /* ---- Theme-Synced Company Management Summary & Card Grid ---- */
+  .co-summary-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .co-sum-box {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 15px 18px;
+    box-shadow: var(--shadow-xs);
+    position: relative;
+    overflow: hidden;
+  }
+  .co-sum-box::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0; bottom: 0; height: 3px;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    opacity: 0.7;
+  }
+  .co-sum-lbl {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+  .co-sum-val {
+    font-size: 23px;
+    font-weight: 800;
+    color: var(--text-primary);
+    margin-top: 4px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.025em;
+  }
 
-      <div class="table-wrap">
-        <table class="crm-table">
-          <thead>
-            <tr>
-              <th>Company</th>
-              <th>Industry</th>
-              <th>Location</th>
-              <th>Contacts</th>
-              <th>Deals</th>
-              <th>Pipeline Value</th>
-              <th>Owner</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            @if (empty($companies))
-              <tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:24px;">No companies found.</td></tr>
-            @else
-              @foreach ($companies as $co)
-                <tr>
-                  <td><a href="{{ route_url('companies/show', ['id' => $co['id']]) }}"><strong>{{ $co['name'] }}</strong></a></td>
-                  <td>{{ $co['industry'] ?: '—' }}</td>
-                  <td>{{ trim(($co['city'] ?? '') . ($co['country'] ? ', ' . $co['country'] : ''), ', ') ?: '—' }}</td>
-                  <td><span class="badge badge-gray">{{ $co['contacts_count'] }}</span></td>
-                  <td><span class="badge badge-primary">{{ $co['deals_count'] }}</span></td>
-                  <td><strong>{{ format_money($co['total_deal_value']) }}</strong></td>
-                  <td>{{ $co['owner_name'] ?? 'Unassigned' }}</td>
-                  <td style="white-space:nowrap;">
-                    <button
-                      type="button"
-                      class="btn btn-outline btn-sm js-company-preview"
-                      data-title="{{ $co['name'] }}"
-                      data-subtitle="{{ $co['industry'] ?: 'Company' }}"
-                      data-location="{{ trim(($co['city'] ?? '') . ($co['country'] ? ', ' . $co['country'] : ''), ', ') }}"
-                      data-contacts="{{ $co['contacts_count'] }}"
-                      data-deals="{{ $co['deals_count'] }}"
-                      data-pipeline="{{ format_money($co['total_deal_value']) }}"
-                      data-owner="{{ $co['owner_name'] ?? 'Unassigned' }}"
-                      data-view="{{ route_url('companies/show', ['id' => $co['id']]) }}"
-                      data-edit="{{ route_url('companies/edit', ['id' => $co['id']]) }}"
-                    >Preview</button>
-                    <a href="{{ route_url('companies/show', ['id' => $co['id']]) }}" class="btn btn-outline btn-sm">View</a>
-                    <a href="{{ route_url('companies/edit', ['id' => $co['id']]) }}" class="btn btn-outline btn-sm">Edit</a>
-                  </td>
-                </tr>
-              @endforeach
-            @endif
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
+  .co-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 11px 14px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow-xs);
+  }
+  .co-search-form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; flex: 1; }
+  .co-search-form .form-control {
+    flex: 1; min-width: 210px; max-width: 380px; border-radius: 999px; padding: 7.5px 14px;
+  }
+
+  .co-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .co-card {
+    background: var(--bg-surface);
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: var(--shadow-xs);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+    position: relative;
+  }
+  .co-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 18px 34px rgba(15, 23, 42, 0.12);
+    border-color: var(--card-c1, var(--primary));
+  }
+  html[data-theme="dark"] .co-card:hover {
+    box-shadow: 0 18px 34px rgba(0, 0, 0, 0.45);
+  }
+
+  /* Unique Patterned Banner with Giant Watermark Monogram */
+  .co-banner {
+    height: 76px;
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 86% 24%, rgba(255,255,255,0.24) 0%, transparent 42%),
+      linear-gradient(125deg, var(--card-c1, var(--primary)) 0%, var(--card-c2, var(--accent)) 100%);
+  }
+  .co-banner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255,255,255,0.18) 1px, transparent 1px);
+    background-size: 14px 14px;
+    pointer-events: none;
+  }
+  .co-watermark {
+    position: absolute;
+    right: 14px;
+    bottom: -14px;
+    font-size: 62px;
+    font-weight: 900;
+    line-height: 1;
+    color: rgba(255, 255, 255, 0.18);
+    letter-spacing: -0.05em;
+    pointer-events: none;
+    user-select: none;
+  }
+  .co-tier-pill {
+    position: absolute;
+    top: 11px;
+    right: 12px;
+    z-index: 2;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    background: rgba(15, 23, 42, 0.28);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #ffffff;
+  }
+
+  .co-card-body {
+    padding: 0 18px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    flex: 1;
+  }
+  .co-head {
+    display: flex;
+    align-items: flex-end;
+    gap: 13px;
+    margin-top: -26px;
+    position: relative;
+    z-index: 2;
+  }
+  .co-logo {
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
+    background: var(--bg-surface);
+    color: var(--card-c1, var(--primary));
+    border: 3px solid var(--bg-surface);
+    box-shadow: 0 8px 18px rgba(15, 23, 42, 0.14);
+    font-weight: 900;
+    font-size: 17px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .co-logo::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 13px;
+    border: 1.5px solid var(--card-c1, var(--primary));
+    opacity: 0.28;
+  }
+
+  .co-title-wrap { min-width: 0; flex: 1; padding-bottom: 1px; padding-top: 30px; }
+  .co-name {
+    display: block;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--text-primary);
+    letter-spacing: -0.025em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .co-name:hover { color: var(--card-c1, var(--primary)); opacity: 1; }
+  .co-industry {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+    background: var(--bg-canvas);
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+  }
+
+  /* Pipeline Share Micro-Bar */
+  .co-share-wrap { margin-top: 2px; }
+  .co-share-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+  }
+  .co-share-track {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--bg-subtle);
+    overflow: hidden;
+  }
+  .co-share-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--card-c1, var(--primary)), var(--card-c2, var(--accent)));
+  }
+
+  /* Ticket-Notch Footer Divider */
+  .co-card-foot {
+    padding: 12px 18px;
+    border-top: 1.5px dashed var(--border-strong);
+    background: var(--bg-canvas);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    position: relative;
+  }
+  .co-card-foot::before,
+  .co-card-foot::after {
+    content: '';
+    position: absolute;
+    top: -8px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--bg-canvas);
+    border: 1.5px solid var(--border);
+  }
+  .co-card-foot::before { left: -8px; }
+  .co-card-foot::after  { right: -8px; }
+
+  .co-meta-list {
+    display: grid;
+    gap: 5px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+  .co-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .co-meta-item svg { width: 13px; height: 13px; flex-shrink: 0; color: var(--accent, var(--primary)); }
+
+  .co-kpis {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .co-kpi {
+    background: var(--bg-canvas);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 6px;
+    text-align: center;
+  }
+  .co-kpi-num {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .co-kpi-num.val { color: var(--primary); }
+  .co-kpi-lbl {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    margin-top: 1px;
+  }
+
+  .co-card-foot {
+    padding: 11px 18px;
+    border-top: 1px dashed var(--border-strong);
+    background: var(--bg-canvas);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .co-empty {
+    background: var(--bg-surface);
+    border: 1.5px dashed var(--border-strong);
+    border-radius: 16px;
+    padding: 44px 24px;
+    text-align: center;
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 1180px) {
+    .co-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .co-summary-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 680px) {
+    .co-grid, .co-summary-strip { grid-template-columns: 1fr; }
+  }
+</style>
 @endsection
 
-@section('scripts')
-<script>
-  document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('.js-company-preview').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const d = btn.dataset;
-        window.openCrmDrawer({
-          title: d.title,
-          subtitle: d.subtitle,
-          badgeHtml: `<span class="badge badge-primary">${window.escapeHtml(d.deals)} Deals</span> <span class="badge badge-gray">${window.escapeHtml(d.contacts)} Contacts</span>`,
-          fields: [
-            ['Location', d.location],
-            ['Pipeline Value', d.pipeline],
-            ['Owner', d.owner],
-          ],
-          viewUrl: d.view,
-          editUrl: d.edit,
-        });
-      });
-    });
-  });
-</script>
+@section('content')
+  @php
+    $totalCompanies = count($companies);
+    $totalContacts  = array_sum(array_map(static fn($r) => (int)($r['contacts_count'] ?? 0), $companies));
+    $totalDeals     = array_sum(array_map(static fn($r) => (int)($r['deals_count'] ?? 0), $companies));
+    $totalPipeline  = array_sum(array_map(static fn($r) => (float)($r['total_deal_value'] ?? 0), $companies));
+  @endphp
+
+  <!-- Theme-Synced Summary Boxes -->
+  <div class="co-summary-strip">
+    <div class="co-sum-box">
+      <div class="co-sum-lbl">Total Companies</div>
+      <div class="co-sum-val">{{ $totalCompanies }}</div>
+    </div>
+    <div class="co-sum-box">
+      <div class="co-sum-lbl">Linked Contacts</div>
+      <div class="co-sum-val">{{ $totalContacts }}</div>
+    </div>
+    <div class="co-sum-box">
+      <div class="co-sum-lbl">Total Deals</div>
+      <div class="co-sum-val">{{ $totalDeals }}</div>
+    </div>
+    <div class="co-sum-box">
+      <div class="co-sum-lbl">Combined Pipeline</div>
+      <div class="co-sum-val" style="color:var(--primary);">{{ format_money($totalPipeline) }}</div>
+    </div>
+  </div>
+
+  <!-- Search Toolbar -->
+  <div class="co-toolbar">
+    <form method="GET" action="{{ BASE_URL }}/index.php" class="co-search-form">
+      <input type="hidden" name="r" value="companies">
+      <input type="text" name="search" class="form-control" value="{{ $search }}" placeholder="Search company, industry, city, or email...">
+      <button type="submit" class="btn btn-primary btn-sm" style="border-radius:999px;">Search</button>
+      @if ($search !== '')
+        <a href="{{ route_url('companies') }}" class="btn btn-outline btn-sm" style="border-radius:999px;">Reset</a>
+      @endif
+    </form>
+    <span class="badge badge-primary">{{ $totalCompanies }} Organization(s)</span>
+  </div>
+
+  <!-- Bento Box Company Cards -->
+  @if (empty($companies))
+    <div class="co-empty">
+      <div style="font-size:16px;font-weight:800;color:var(--text-primary);margin-bottom:6px;">No companies found</div>
+      <p style="margin:0 0 16px;font-size:13px;">Try a different search or add your first organization profile.</p>
+      <a href="{{ route_url('companies/create') }}" class="btn btn-primary btn-sm">+ Create Company</a>
+    </div>
+  @else
+    <div class="co-grid">
+      @php
+        $palettes = [
+          ['#0f4c45', '#10b981'],
+          ['#4f46e5', '#0ea5e9'],
+          ['#7c3aed', '#ec4899'],
+          ['#b45309', '#f59e0b'],
+          ['#0284c7', '#14b8a6'],
+          ['#be123c', '#f97316'],
+        ];
+      @endphp
+      @foreach ($companies as $idx => $co)
+        @php
+          $pal = $palettes[$idx % count($palettes)];
+          $words = preg_split('/\s+/', trim($co['name']));
+          $initials = strtoupper(substr($words[0] ?? 'C', 0, 1) . substr($words[1] ?? ($words[0] ?? ''), 0, 1));
+          $location = trim(($co['city'] ?? '') . ($co['country'] ? ', ' . $co['country'] : ''), ', ');
+          $ownerName = $co['owner_name'] ?? 'Unassigned';
+          $sharePct = $totalPipeline > 0 ? round(((float)$co['total_deal_value'] / $totalPipeline) * 100) : 0;
+          $isKeyAccount = (float)$co['total_deal_value'] >= 50000;
+        @endphp
+        <article class="co-card" style="--card-c1:{{ $pal[0] }};--card-c2:{{ $pal[1] }};">
+          <div class="co-banner">
+            <span class="co-tier-pill">{{ $isKeyAccount ? 'Key Account' : 'Active' }}</span>
+            <span class="co-watermark">{{ $initials }}</span>
+          </div>
+          <div class="co-card-body">
+            <div class="co-head">
+              <div class="co-logo">{{ $initials }}</div>
+              <div class="co-title-wrap">
+                <a href="{{ route_url('companies/show', ['id' => $co['id']]) }}" class="co-name" title="{{ $co['name'] }}">
+                  {{ $co['name'] }}
+                </a>
+                <span class="co-industry">{{ $co['industry'] ?: 'General Business' }}</span>
+              </div>
+            </div>
+
+            <div class="co-meta-list">
+              <div class="co-meta-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span>{{ $location ?: 'Location not set' }}</span>
+              </div>
+              <div class="co-meta-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                <span>{{ $co['email'] ?: ($co['phone'] ?: 'No contact email') }}</span>
+              </div>
+            </div>
+
+            <div class="co-kpis">
+              <div class="co-kpi">
+                <div class="co-kpi-num">{{ $co['contacts_count'] }}</div>
+                <div class="co-kpi-lbl">Contacts</div>
+              </div>
+              <div class="co-kpi">
+                <div class="co-kpi-num">{{ $co['deals_count'] }}</div>
+                <div class="co-kpi-lbl">Deals</div>
+              </div>
+              <div class="co-kpi">
+                <div class="co-kpi-num val" style="color:var(--card-c1);" title="{{ format_money($co['total_deal_value']) }}">{{ format_money($co['total_deal_value']) }}</div>
+                <div class="co-kpi-lbl">Pipeline</div>
+              </div>
+            </div>
+
+            <div class="co-share-wrap">
+              <div class="co-share-meta">
+                <span>Pipeline Share</span>
+                <span>{{ $sharePct }}%</span>
+              </div>
+              <div class="co-share-track">
+                <div class="co-share-fill" style="width:{{ max(4, min(100, $sharePct)) }}%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="co-card-foot">
+            <span class="owner-pill" style="font-size:12px;color:var(--text-secondary);">
+              <span class="mini-avatar" style="width:22px;height:22px;font-size:9.5px;background:linear-gradient(135deg,var(--card-c1),var(--card-c2));">{{ strtoupper(substr($ownerName, 0, 2)) }}</span>
+              <span>{{ $ownerName }}</span>
+            </span>
+            <div style="display:flex;gap:6px;">
+              <a href="{{ route_url('companies/edit', ['id' => $co['id']]) }}" class="btn btn-outline btn-sm" style="border-radius:999px;padding:4px 10px;">Edit</a>
+              <a href="{{ route_url('companies/show', ['id' => $co['id']]) }}" class="btn btn-primary btn-sm" style="border-radius:999px;padding:4px 12px;background:linear-gradient(135deg,var(--card-c1),var(--card-c2));border:none;color:#fff;">View</a>
+            </div>
+          </div>
+        </article>
+      @endforeach
+    </div>
+  @endif
 @endsection

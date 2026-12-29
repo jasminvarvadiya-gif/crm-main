@@ -47,6 +47,7 @@ require_once __DIR__ . '/controllers/ProfileController.php';
 require_once __DIR__ . '/controllers/SearchController.php';
 require_once __DIR__ . '/controllers/NotificationController.php';
 require_once __DIR__ . '/controllers/ChatController.php';
+require_once __DIR__ . '/controllers/CalendarController.php';
 
 Auth::startSession();
 Firewall::enforce();
@@ -84,6 +85,7 @@ $routes = [
         'deals/show'             => [DealController::class, 'show'],
         'deals/edit'             => [DealController::class, 'edit'],
         'tasks'                  => [TaskController::class, 'index'],
+        'calendar'               => [CalendarController::class, 'index'],
         'activities'             => [ActivityController::class, 'index'],
         'chat'                   => [ChatController::class, 'index'],
         'chat/poll'              => [ChatController::class, 'poll'],

@@ -169,4 +169,27 @@ final class Deal extends BaseModel
     {
         self::db()->prepare('UPDATE deals SET deleted_at = NOW() WHERE id = ?')->execute([$id]);
     }
+
+    /**
+     * Fetch open deals expected to close in a given YYYY-MM month (RBAC-scoped).
+     */
+    public static function closingInMonth(string $ym, ?array $user = null): array
+    {
+        [$scopeSql, $params] = RBAC::scopeSql('d.owner_id', $user);
+        $start = $ym . '-01';
+        $end   = date('Y-m-t', strtotime($start));
+
+        $stmt = self::db()->prepare(
+            "SELECT d.id, d.title, d.value, d.priority, d.expected_close_date, ps.name AS stage_name, ps.color AS stage_color, u.name AS owner_name
+             FROM deals d
+             JOIN pipeline_stages ps ON ps.id = d.stage_id
+             LEFT JOIN users u ON u.id = d.owner_id
+             WHERE {$scopeSql}
+               AND d.deleted_at IS NULL
+               AND d.expected_close_date BETWEEN ? AND ?
+             ORDER BY d.expected_close_date ASC"
+        );
+        $stmt->execute(array_merge($params, [$start, $end]));
+        return $stmt->fetchAll();
+    }
 }

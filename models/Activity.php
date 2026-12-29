@@ -87,4 +87,18 @@ final class Activity extends BaseModel
         $stmt->execute($params);
         return $stmt->fetchAll();
     }
+
+    public static function forUser(int $userId, int $limit = 20): array
+    {
+        $stmt = self::db()->prepare(
+            "SELECT a.*, u.name AS user_name
+             FROM activities a
+             LEFT JOIN users u ON u.id = a.user_id
+             WHERE a.user_id = ?
+             ORDER BY a.created_at DESC, a.id DESC
+             LIMIT {$limit}"
+        );
+        $stmt->execute([$userId]);
+        return $stmt->fetchAll();
+    }
 }

@@ -196,7 +196,7 @@ final class LeadController
         $out = fopen('php://output', 'w');
         fputcsv($out, ['ID', 'Full Name', 'Company', 'Email', 'Phone', 'Source', 'Status', 'Priority', 'Estimated Value', 'Owner', 'Created At']);
         foreach ($leads as $l) {
-            fputcsv($out, [$l['id'], $l['full_name'], $l['company_name'], $l['email'], $l['phone'], $l['source_name'], $l['status'], $l['priority'], $l['estimated_value'], $l['owner_name'], $l['created_at']]);
+            fputcsv($out, array_map('csv_safe', [$l['id'], $l['full_name'], $l['company_name'], $l['email'], $l['phone'], $l['source_name'], $l['status'], $l['priority'], $l['estimated_value'], $l['owner_name'], $l['created_at']]));
         }
         fclose($out);
         exit;

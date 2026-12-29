@@ -3,100 +3,24 @@ declare(strict_types=1);
 
 /**
  * Personal Profile & Preferences Controller (All 3 Roles: Admin, Manager, Staff/Member)
+ * Pure MVC — zero raw SQL queries in this controller.
  */
 final class ProfileController
 {
     public static function index(): void
     {
         $user = Auth::requireAuth();
-        $pdo = Database::getInstance();
         $uid = (int)$user['id'];
-        $role = $user['role'];
-
-        // Role-specific informative metrics & hierarchy info
-        $stats = [];
-        $teamMembers = [];
-
-        if ($role === ROLE_ADMIN) {
-            $stats = [
-                'total_users'     => (int)$pdo->query('SELECT COUNT(*) FROM users WHERE is_active = 1')->fetchColumn(),
-                'total_companies' => (int)$pdo->query('SELECT COUNT(*) FROM companies')->fetchColumn(),
-                'total_pipeline'  => (float)$pdo->query("SELECT COALESCE(SUM(d.value), 0) FROM deals d JOIN pipeline_stages ps ON ps.id = d.stage_id WHERE ps.stage_type = 'open'")->fetchColumn(),
-                'total_backups'   => (int)$pdo->query('SELECT COUNT(*) FROM database_backups')->fetchColumn(),
-                'won_revenue'     => (float)$pdo->query("SELECT COALESCE(SUM(d.value), 0) FROM deals d JOIN pipeline_stages ps ON ps.id = d.stage_id WHERE ps.stage_type = 'won'")->fetchColumn(),
-            ];
-            $teamMembers = $pdo->query("SELECT id, name, email, role, job_title, avatar_color, avatar_path FROM users WHERE is_active = 1 ORDER BY FIELD(role,'admin','manager','member'), name LIMIT 8")->fetchAll();
-        } elseif ($role === ROLE_MANAGER) {
-            [$dealScope, $dealParams] = RBAC::scopeSql('d.owner_id', $user);
-            [$leadScope, $leadParams] = RBAC::scopeSql('owner_id', $user);
-            [$taskScope, $taskParams] = RBAC::scopeSql('assigned_to', $user);
-
-            $stmt = $pdo->prepare("SELECT COUNT(*) FROM leads WHERE {$leadScope} AND status != 'converted'");
-            $stmt->execute($leadParams);
-            $teamLeads = (int)$stmt->fetchColumn();
-
-            $stmt = $pdo->prepare("SELECT COALESCE(SUM(d.value), 0) FROM deals d JOIN pipeline_stages ps ON ps.id = d.stage_id WHERE {$dealScope} AND ps.stage_type = 'open'");
-            $stmt->execute($dealParams);
-            $teamPipeline = (float)$stmt->fetchColumn();
-
-            $stmt = $pdo->prepare("SELECT COALESCE(SUM(d.value), 0) FROM deals d JOIN pipeline_stages ps ON ps.id = d.stage_id WHERE {$dealScope} AND ps.stage_type = 'won'");
-            $stmt->execute($dealParams);
-            $teamWon = (float)$stmt->fetchColumn();
-
-            $stmt = $pdo->prepare("SELECT COUNT(*) FROM tasks WHERE {$taskScope} AND status = 'completed'");
-            $stmt->execute($taskParams);
-            $teamTasksDone = (int)$stmt->fetchColumn();
-
-            $tStmt = $pdo->prepare('SELECT id, name, email, role, job_title, avatar_color, avatar_path FROM users WHERE manager_id = ? AND is_active = 1 ORDER BY name');
-            $tStmt->execute([$uid]);
-            $teamMembers = $tStmt->fetchAll();
-
-            $stats = [
-                'team_size'     => count($teamMembers),
-                'team_leads'    => $teamLeads,
-                'team_pipeline' => $teamPipeline,
-                'team_won'      => $teamWon,
-                'tasks_done'    => $teamTasksDone,
-            ];
-        } else {
-            $stmt = $pdo->prepare("SELECT COUNT(*) FROM leads WHERE owner_id = ? AND status != 'converted'");
-            $stmt->execute([$uid]);
-            $myLeads = (int)$stmt->fetchColumn();
-
-            $stmt = $pdo->prepare("SELECT COALESCE(SUM(d.value), 0) AS val, COUNT(*) AS cnt FROM deals d JOIN pipeline_stages ps ON ps.id = d.stage_id WHERE d.owner_id = ? AND ps.stage_type = 'won'");
-            $stmt->execute([$uid]);
-            $won = $stmt->fetch() ?: ['val' => 0, 'cnt' => 0];
-
-            $stmt = $pdo->prepare("SELECT COUNT(*) FROM tasks WHERE assigned_to = ? AND status = 'completed'");
-            $stmt->execute([$uid]);
-            $myTasksDone = (int)$stmt->fetchColumn();
-
-            $stmt = $pdo->prepare('SELECT COUNT(*) FROM activities WHERE user_id = ?');
-            $stmt->execute([$uid]);
-            $myActivities = (int)$stmt->fetchColumn();
-
-            $stats = [
-                'my_leads'      => $myLeads,
-                'won_deals'     => (int)$won['cnt'],
-                'won_revenue'   => (float)$won['val'],
-                'tasks_done'    => $myTasksDone,
-                'my_activities' => $myActivities,
-            ];
-        }
-
-        // User's recent security logs
-        $logStmt = $pdo->prepare('SELECT event_type, ip_address, details, created_at FROM security_logs WHERE user_id = ? ORDER BY created_at DESC LIMIT 6');
-        $logStmt->execute([$uid]);
-        $securityLogs = $logStmt->fetchAll();
 
         Blade::render('user.profile.index', [
             'pageTitle'    => 'My Profile — ' . APP_NAME,
             'activeNav'    => 'profile',
             'user'         => $user,
             'flash'        => Response::consumeFlash(),
-            'stats'        => $stats,
-            'teamMembers'  => $teamMembers,
-            'securityLogs' => $securityLogs,
+            'stats'        => Report::profileStats($user),
+            'teamMembers'  => User::directoryFor($user),
+            'securityLogs' => User::securityLogsFor($uid, 10),
+            'myActivities' => Activity::forUser($uid, 20),
             'sessionInfo'  => Auth::sessionInfo(),
         ]);
     }
@@ -112,21 +36,14 @@ final class ProfileController
             Response::redirect(route_url('profile'));
         }
 
-        $pdo = Database::getInstance();
-        $stmt = $pdo->prepare(
-            'UPDATE users
-             SET name = ?, phone = ?, job_title = ?, department = ?, location = ?, bio = ?, avatar_color = ?
-             WHERE id = ?'
-        );
-        $stmt->execute([
-            $name,
-            Validator::cleanString($_POST['phone'] ?? '', 40) ?: null,
-            Validator::cleanString($_POST['job_title'] ?? '', 100) ?: null,
-            Validator::cleanString($_POST['department'] ?? '', 100) ?: null,
-            Validator::cleanString($_POST['location'] ?? '', 120) ?: null,
-            Validator::cleanText($_POST['bio'] ?? '') ?: null,
-            Validator::cleanString($_POST['avatar_color'] ?? ($user['avatar_color'] ?? '#4f46e5'), 20),
-            (int)$user['id'],
+        User::updateProfile((int)$user['id'], [
+            'name'         => $name,
+            'phone'        => Validator::cleanString($_POST['phone'] ?? '', 40),
+            'job_title'    => Validator::cleanString($_POST['job_title'] ?? '', 100),
+            'department'   => Validator::cleanString($_POST['department'] ?? '', 100),
+            'location'     => Validator::cleanString($_POST['location'] ?? '', 120),
+            'bio'          => Validator::cleanText($_POST['bio'] ?? ''),
+            'avatar_color' => Validator::cleanString($_POST['avatar_color'] ?? ($user['avatar_color'] ?? '#0f4c45'), 20),
         ]);
 
         Response::flash('success', 'Personal profile updated successfully.');
@@ -166,7 +83,6 @@ final class ProfileController
             mkdir($uploadDir, 0775, true);
         }
 
-        // Remove previous avatar if exists
         if (!empty($user['avatar_path'])) {
             $oldFull = ROOT_PATH . DIRECTORY_SEPARATOR . str_replace(['/', '\\'], DIRECTORY_SEPARATOR, ltrim($user['avatar_path'], '/\\'));
             if (is_file($oldFull)) {
@@ -181,10 +97,7 @@ final class ProfileController
             Response::redirect(route_url('profile'));
         }
 
-        $relativePath = 'uploads/avatars/' . $filename;
-        Database::getInstance()->prepare('UPDATE users SET avatar_path = ? WHERE id = ?')
-            ->execute([$relativePath, (int)$user['id']]);
-
+        User::updateAvatar((int)$user['id'], 'uploads/avatars/' . $filename);
         Response::flash('success', 'Profile photo updated!');
         Response::redirect(route_url('profile'));
     }
@@ -201,9 +114,7 @@ final class ProfileController
             }
         }
 
-        Database::getInstance()->prepare('UPDATE users SET avatar_path = NULL WHERE id = ?')
-            ->execute([(int)$user['id']]);
-
+        User::updateAvatar((int)$user['id'], null);
         Response::flash('success', 'Profile photo removed.');
         Response::redirect(route_url('profile'));
     }
@@ -224,12 +135,9 @@ final class ProfileController
         $notifyEmail = !empty($_POST['notify_email']) ? 1 : 0;
         $notifyTasks = !empty($_POST['notify_tasks']) ? 1 : 0;
 
-        Database::getInstance()->prepare(
-            'UPDATE users SET theme_mode = ?, theme_color = ?, custom_color = ?, notify_email = ?, notify_tasks = ? WHERE id = ?'
-        )->execute([$theme, $themeColor, $customColor, $notifyEmail, $notifyTasks, (int)$user['id']]);
-
+        User::updatePreferences((int)$user['id'], $theme, $themeColor, $customColor, $notifyEmail, $notifyTasks);
         Response::flash('success', 'Your personal theme & preferences have been saved!');
-        Response::redirect(route_url('profile'));
+        Response::redirect(route_url('profile') . '#appearance');
     }
 
     public static function toggleTheme(): void
@@ -238,9 +146,7 @@ final class ProfileController
         Csrf::verifyOrAbort();
 
         $next = ($user['theme_mode'] ?? 'light') === 'dark' ? 'light' : 'dark';
-        Database::getInstance()->prepare('UPDATE users SET theme_mode = ? WHERE id = ?')
-            ->execute([$next, (int)$user['id']]);
-
+        User::updateThemeMode((int)$user['id'], $next);
         Response::json(['ok' => true, 'theme' => $next]);
     }
 
@@ -255,22 +161,20 @@ final class ProfileController
 
         if (!password_verify($current, $user['password_hash'])) {
             Response::flash('error', 'Current password is incorrect.');
-            Response::redirect(route_url('profile'));
+            Response::redirect(route_url('profile') . '#security');
         }
         if (strlen($newPass) < 6) {
             Response::flash('error', 'New password must be at least 6 characters.');
-            Response::redirect(route_url('profile'));
+            Response::redirect(route_url('profile') . '#security');
         }
         if ($newPass !== $confirm) {
             Response::flash('error', 'New passwords do not match.');
-            Response::redirect(route_url('profile'));
+            Response::redirect(route_url('profile') . '#security');
         }
 
-        Database::getInstance()->prepare('UPDATE users SET password_hash = ? WHERE id = ?')
-            ->execute([password_hash($newPass, PASSWORD_DEFAULT), (int)$user['id']]);
-
-        Auth::logSecurityEvent((int)$user['id'], 'password_changed', 'User updated their password');
+        User::updatePassword((int)$user['id'], $newPass);
+        Auth::logSecurityEvent((int)$user['id'], 'password_changed', 'User updated their password', $user['email']);
         Response::flash('success', 'Password changed successfully.');
-        Response::redirect(route_url('profile'));
+        Response::redirect(route_url('profile') . '#security');
     }
 }
