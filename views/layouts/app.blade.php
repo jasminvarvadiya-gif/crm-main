@@ -31,16 +31,16 @@
        Social Amplifiers CRM — Forest Obsidian & Signal Emerald (v4)
        ===================================================================== */
     :root {
-      --bg-canvas: #f7f6f2;
-      --bg-surface: #ffffff;
-      --bg-subtle: #efede7;
-      --border: #e5e2da;
-      --border-strong: #d4d0c5;
+      --bg-canvas: #f3efe6;
+      --bg-surface: #faf7f2;
+      --bg-subtle: #ece7dc;
+      --border: #e2dcd0;
+      --border-strong: #cfc7b8;
 
-      --text-primary: #141a18;
-      --text-secondary: #434d49;
-      --text-muted: #66706c;
-      --text-faint: #929b97;
+      --text-primary: #1f1c18;
+      --text-secondary: #4a443c;
+      --text-muted: #726a5f;
+      --text-faint: #9a9184;
 
       --primary: #0f4c45;
       --primary-hover: #0a3631;
@@ -80,9 +80,9 @@
       --radius-lg: 15px;
       --radius: 10px;
       --radius-sm: 8px;
-      --shadow-xs: 0 1px 2px rgba(12, 31, 29, 0.04);
-      --shadow-sm: 0 4px 12px rgba(12, 31, 29, 0.05), 0 1px 2px rgba(12, 31, 29, 0.03);
-      --shadow-md: 0 14px 32px rgba(12, 31, 29, 0.12);
+      --shadow-xs: 0 1px 2px rgba(31, 28, 24, 0.04);
+      --shadow-sm: 0 4px 12px rgba(31, 28, 24, 0.05), 0 1px 2px rgba(31, 28, 24, 0.03);
+      --shadow-md: 0 14px 32px rgba(31, 28, 24, 0.11);
       --sidebar-w: 256px;
       --sidebar-collapsed-w: 74px;
       --text-main: var(--text-primary);
@@ -383,24 +383,26 @@
 
     /* ---- Floating Architectural Topbar ---- */
     .crm-topbar {
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(250, 247, 242, 0.92);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: 16px;
       box-shadow: var(--shadow-xs);
       margin: 12px 28px 0;
-      padding: 10px 16px 10px 20px;
+      padding: 8px 14px 8px 18px;
+      min-height: 58px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 14px;
+      flex-wrap: nowrap;
       position: sticky;
       top: 12px;
       z-index: 30;
     }
 
-    .topbar-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .topbar-left { display: flex; align-items: center; gap: 11px; min-width: 0; flex-shrink: 0; }
     .topbar-left .page-heading {
       display: inline-flex;
       align-items: center;
@@ -408,6 +410,8 @@
       font-size: 16px;
       font-weight: 800;
       letter-spacing: -0.025em;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .topbar-left .page-heading::before {
       content: '';
@@ -422,7 +426,7 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 3px 10px;
+      padding: 4px 11px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 700;
@@ -430,12 +434,23 @@
       color: var(--primary);
       border: 1px dashed var(--primary-border);
       letter-spacing: 0.01em;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
-    .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: nowrap; min-width: 0; }
-    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
-    .topbar-utility-group { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-    .global-search { position: relative; width: clamp(185px, 19vw, 260px); flex-shrink: 1; }
+    .topbar-right { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: nowrap; min-width: 0; flex-shrink: 0; }
+    .topbar-utility-group { display: flex; align-items: center; gap: 8px; flex-shrink: 0; white-space: nowrap; }
+    .page-action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .page-action-bar:empty { display: none; }
+    .page-action-bar .btn { border-radius: 999px; white-space: nowrap; }
+    .global-search { position: relative; width: clamp(190px, 20vw, 270px); flex-shrink: 1; }
     .global-search-input {
       width: 100%; padding: 7.5px 54px 7.5px 34px; border: 1px solid var(--border); border-radius: 999px;
       background: var(--bg-canvas); font-size: 13px; font-family: inherit; color: var(--text-primary); transition: all 0.16s;
@@ -572,7 +587,7 @@
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
-      background: #ffffff;
+      background: var(--bg-surface);
     }
     .card-title {
       margin: 0;
@@ -692,7 +707,7 @@
       border-radius: var(--radius-sm);
       font-size: 13.5px;
       font-family: inherit;
-      background: #fff;
+      background: var(--bg-surface);
       color: var(--text-primary);
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
@@ -1004,7 +1019,7 @@
       .crm-sidebar.open { transform: translateX(0); }
       .sidebar-overlay.open { display: block; }
       .crm-main { margin-left: 0; }
-      .crm-topbar { margin: 10px 14px 0; top: 10px; padding: 10px 14px; border-radius: 14px; flex-wrap: wrap; gap: 10px; }
+      .crm-topbar { margin: 10px 14px 0; top: 10px; padding: 8px 12px; border-radius: 14px; flex-wrap: nowrap; gap: 10px; }
       .global-search { display: none; }
       .crm-content { padding: 18px 16px 28px; }
       .mobile-menu-btn { display: inline-flex; flex-shrink: 0; }
@@ -1012,13 +1027,13 @@
       .grid-2, .grid-3, .grid-4, .form-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 560px) {
-      .crm-topbar { margin: 8px 10px 0; padding: 10px 12px; gap: 8px; }
-      .topbar-left { flex: 1 1 100%; }
-      .topbar-left .page-heading { font-size: 15px; white-space: normal; overflow: visible; text-overflow: unset; line-height: 1.3; }
-      .topbar-right { width: 100%; }
-      .topbar-actions { width: 100%; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
-      .topbar-utility-group { margin-left: auto; gap: 6px; }
-      .topbar-actions .btn-sm { padding: 6px 10px; font-size: 12px; }
+      .crm-topbar { margin: 8px 10px 0; padding: 8px 10px; gap: 8px; min-height: 52px; }
+      .topbar-left { flex: 1 1 auto; min-width: 0; overflow: hidden; }
+      .topbar-left .page-heading { font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; }
+      .topbar-utility-group { gap: 6px; }
+      .topbar-utility-group .btn-sm { padding: 6px 10px; font-size: 12px; }
+      .page-action-bar { justify-content: flex-start; gap: 6px; margin-bottom: 12px; }
+      .page-action-bar .btn-sm { padding: 6px 10px; font-size: 12px; }
       .card-header { padding: 14px 16px; }
       .card-body { padding: 16px; }
       .filter-bar { padding: 10px; gap: 8px; }
@@ -1168,37 +1183,34 @@
           <div class="topbar-dropdown-menu search-results-menu" id="globalSearchResults"></div>
         </div>
 
-        <div class="topbar-actions">
-          @yield('actions')
-          <div class="topbar-utility-group">
-            <button type="button" class="theme-toggle-btn" id="themeToggleBtn" data-toggle-url="{{ route_url('profile/theme') }}" title="Toggle Night Mode" aria-label="Toggle Night Mode">
-              <svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-              <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <div class="topbar-utility-group">
+          <button type="button" class="theme-toggle-btn" id="themeToggleBtn" data-toggle-url="{{ route_url('profile/theme') }}" title="Toggle Night Mode" aria-label="Toggle Night Mode">
+            <svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          </button>
+
+          <div class="topbar-dropdown">
+            <button type="button" class="icon-btn" id="notifBellBtn" title="Tasks &amp; Alerts" data-notif-url="{{ route_url('notifications') }}">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              <span class="notif-dot" id="notifDot"></span>
             </button>
-
-            <div class="topbar-dropdown">
-              <button type="button" class="icon-btn" id="notifBellBtn" title="Tasks &amp; Alerts" data-notif-url="{{ route_url('notifications') }}">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-                <span class="notif-dot" id="notifDot"></span>
-              </button>
-              <div class="topbar-dropdown-menu" id="notifMenu" style="width:320px;">
-                <div class="dropdown-head">
-                  <span>Follow-Ups &amp; Alerts</span>
-                  <a href="{{ route_url('tasks') }}" style="font-size:11.5px;">All Tasks</a>
-                </div>
-                <div id="notifList"><div class="dropdown-item" style="color:var(--text-muted);">Loading...</div></div>
+            <div class="topbar-dropdown-menu" id="notifMenu" style="width:320px;">
+              <div class="dropdown-head">
+                <span>Follow-Ups &amp; Alerts</span>
+                <a href="{{ route_url('tasks') }}" style="font-size:11.5px;">All Tasks</a>
               </div>
+              <div id="notifList"><div class="dropdown-item" style="color:var(--text-muted);">Loading...</div></div>
             </div>
+          </div>
 
-            <div class="topbar-dropdown">
-              <button type="button" class="btn btn-primary btn-sm" id="quickCreateBtn">+ Quick New &#9662;</button>
-              <div class="topbar-dropdown-menu" id="quickCreateMenu" style="min-width:190px;">
-                <div class="dropdown-head">Create Record</div>
-                <a href="{{ route_url('leads/create') }}" class="dropdown-item"><span>&#9733; New Lead</span></a>
-                <a href="{{ route_url('contacts/create') }}" class="dropdown-item"><span>&#9786; New Contact</span></a>
-                <a href="{{ route_url('companies/create') }}" class="dropdown-item"><span>&#9962; New Company</span></a>
-                <a href="{{ route_url('deals/create') }}" class="dropdown-item"><span>&#9670; New Deal</span></a>
-              </div>
+          <div class="topbar-dropdown">
+            <button type="button" class="btn btn-primary btn-sm" id="quickCreateBtn">+ Quick New &#9662;</button>
+            <div class="topbar-dropdown-menu" id="quickCreateMenu" style="min-width:190px;">
+              <div class="dropdown-head">Create Record</div>
+              <a href="{{ route_url('leads/create') }}" class="dropdown-item"><span>&#9733; New Lead</span></a>
+              <a href="{{ route_url('contacts/create') }}" class="dropdown-item"><span>&#9786; New Contact</span></a>
+              <a href="{{ route_url('companies/create') }}" class="dropdown-item"><span>&#9962; New Company</span></a>
+              <a href="{{ route_url('deals/create') }}" class="dropdown-item"><span>&#9670; New Deal</span></a>
             </div>
           </div>
         </div>
@@ -1206,6 +1218,7 @@
     </header>
 
     <div class="crm-content">
+      <div class="page-action-bar">@yield('actions')</div>
       @yield('content')
     </div>
     <footer class="crm-footer">
