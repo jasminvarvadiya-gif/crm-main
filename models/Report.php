@@ -281,4 +281,81 @@ final class Report extends BaseModel
         );
         $stmt->execute([$userId, $month, max(0, $amount), $actorId]);
     }
+
+    /**
+     * Role-specific metrics for My Profile (respects soft-delete deleted_at IS NULL).
+     */
+    public static function profileStats(array $user): array
+    {
+        $pdo = self::db();
+        $uid = (int)$user['id'];
+        $role = $user['role'];
+
+        if ($role === ROLE_ADMIN) {
+            return [
+                'total_users'     => (int)$pdo->query('SELECT COUNT(*) FROM users WHERE is_active = 1')->fetchColumn(),
+                'total_companies' => (int)$pdo->query('SELECT COUNT(*) FROM companies WHERE deleted_at IS NULL')->fetchColumn(),
+                'total_pipeline'  => (float)$pdo->query("SELECT COALESCE(SUM(d.value), 0) FROM deals d JOIN pipeline_stages ps ON ps.id = d.stage_id WHERE d.deleted_at IS NULL AND ps.stage_type = 'open'")->fetchColumn(),
+                'total_backups'   => (int)$pdo->query('SELECT COUNT(*) FROM database_backups')->fetchColumn(),
+                'won_revenue'     => (float)$pdo->query("SELECT COALESCE(SUM(d.value), 0) FROM deals d JOIN pipeline_stages ps ON ps.id = d.stage_id WHERE d.deleted_at IS NULL AND ps.stage_type = 'won'")->fetchColumn(),
+            ];
+        }
+
+        if ($role === ROLE_MANAGER) {
+            [$dealScope, $dealParams] = RBAC::scopeSql('d.owner_id', $user);
+            [$leadScope, $leadParams] = RBAC::scopeSql('owner_id', $user);
+            [$taskScope, $taskParams] = RBAC::scopeSql('assigned_to', $user);
+
+            $stmt = $pdo->prepare("SELECT COUNT(*) FROM leads WHERE {$leadScope} AND deleted_at IS NULL AND status != 'converted'");
+            $stmt->execute($leadParams);
+            $teamLeads = (int)$stmt->fetchColumn();
+
+            $stmt = $pdo->prepare("SELECT COALESCE(SUM(d.value), 0) FROM deals d JOIN pipeline_stages ps ON ps.id = d.stage_id WHERE {$dealScope} AND d.deleted_at IS NULL AND ps.stage_type = 'open'");
+            $stmt->execute($dealParams);
+            $teamPipeline = (float)$stmt->fetchColumn();
+
+            $stmt = $pdo->prepare("SELECT COALESCE(SUM(d.value), 0) FROM deals d JOIN pipeline_stages ps ON ps.id = d.stage_id WHERE {$dealScope} AND d.deleted_at IS NULL AND ps.stage_type = 'won'");
+            $stmt->execute($dealParams);
+            $teamWon = (float)$stmt->fetchColumn();
+
+            $stmt = $pdo->prepare("SELECT COUNT(*) FROM tasks WHERE {$taskScope} AND status = 'completed'");
+            $stmt->execute($taskParams);
+            $teamTasksDone = (int)$stmt->fetchColumn();
+
+            $tCnt = $pdo->prepare('SELECT COUNT(*) FROM users WHERE manager_id = ? AND is_active = 1');
+            $tCnt->execute([$uid]);
+
+            return [
+                'team_size'     => (int)$tCnt->fetchColumn(),
+                'team_leads'    => $teamLeads,
+                'team_pipeline' => $teamPipeline,
+                'team_won'      => $teamWon,
+                'tasks_done'    => $teamTasksDone,
+            ];
+        }
+
+        $stmt = $pdo->prepare("SELECT COUNT(*) FROM leads WHERE owner_id = ? AND deleted_at IS NULL AND status != 'converted'");
+        $stmt->execute([$uid]);
+        $myLeads = (int)$stmt->fetchColumn();
+
+        $stmt = $pdo->prepare("SELECT COALESCE(SUM(d.value), 0) AS val, COUNT(*) AS cnt FROM deals d JOIN pipeline_stages ps ON ps.id = d.stage_id WHERE d.owner_id = ? AND d.deleted_at IS NULL AND ps.stage_type = 'won'");
+        $stmt->execute([$uid]);
+        $won = $stmt->fetch() ?: ['val' => 0, 'cnt' => 0];
+
+        $stmt = $pdo->prepare("SELECT COUNT(*) FROM tasks WHERE assigned_to = ? AND status = 'completed'");
+        $stmt->execute([$uid]);
+        $myTasksDone = (int)$stmt->fetchColumn();
+
+        $stmt = $pdo->prepare('SELECT COUNT(*) FROM activities WHERE user_id = ?');
+        $stmt->execute([$uid]);
+        $myActivities = (int)$stmt->fetchColumn();
+
+        return [
+            'my_leads'      => $myLeads,
+            'won_deals'     => (int)$won['cnt'],
+            'won_revenue'   => (float)$won['val'],
+            'tasks_done'    => $myTasksDone,
+            'my_activities' => $myActivities,
+        ];
+    }
 }

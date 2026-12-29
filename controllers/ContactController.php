@@ -170,7 +170,7 @@ final class ContactController
         $out = fopen('php://output', 'w');
         fputcsv($out, ['ID', 'First Name', 'Last Name', 'Company', 'Email', 'Phone', 'Job Title', 'Status', 'Owner', 'Created At']);
         foreach ($contacts as $c) {
-            fputcsv($out, [$c['id'], $c['first_name'], $c['last_name'], $c['company_name'], $c['email'], $c['phone'], $c['job_title'], $c['status'], $c['owner_name'], $c['created_at']]);
+            fputcsv($out, array_map('csv_safe', [$c['id'], $c['first_name'], $c['last_name'], $c['company_name'], $c['email'], $c['phone'], $c['job_title'], $c['status'], $c['owner_name'], $c['created_at']]));
         }
         fclose($out);
         exit;

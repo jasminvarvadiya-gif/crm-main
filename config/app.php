@@ -55,6 +55,18 @@ function e(?string $value): string
     return htmlspecialchars((string)($value ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+/**
+ * Neutralize CSV formula injection (Excel/Sheets) for values starting with =, +, -, @, tab, or CR.
+ */
+function csv_safe(mixed $value): string
+{
+    $str = (string)($value ?? '');
+    if ($str !== '' && in_array($str[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+        return "'" . $str;
+    }
+    return $str;
+}
+
 function format_money(float|int|string|null $amount, string $symbol = '$'): string
 {
     return $symbol . number_format((float)($amount ?? 0), 2);

@@ -61,7 +61,7 @@ final class ReportController
         $out = fopen('php://output', 'w');
         fputcsv($out, ['Name', 'Role', 'Job Title', 'Leads', 'Won Deals', 'Won Revenue', 'Completed Tasks', 'Activities Logged']);
         foreach ($rows as $r) {
-            fputcsv($out, [$r['name'], $r['role'], $r['job_title'], $r['leads_count'], $r['won_deals'], $r['won_revenue'], $r['completed_tasks'], $r['activities_logged']]);
+            fputcsv($out, array_map('csv_safe', [$r['name'], $r['role'], $r['job_title'], $r['leads_count'], $r['won_deals'], $r['won_revenue'], $r['completed_tasks'], $r['activities_logged']]));
         }
         fclose($out);
         exit;
