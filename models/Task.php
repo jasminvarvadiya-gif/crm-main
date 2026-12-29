@@ -106,4 +106,24 @@ final class Task extends BaseModel
     {
         self::db()->prepare('DELETE FROM tasks WHERE id = ?')->execute([$id]);
     }
+
+    /**
+     * Fetch all tasks due in a given YYYY-MM month (RBAC-scoped).
+     */
+    public static function forMonth(string $ym, ?array $user = null): array
+    {
+        [$scopeSql, $params] = RBAC::scopeSql('t.assigned_to', $user);
+        $start = $ym . '-01 00:00:00';
+        $end   = date('Y-m-t 23:59:59', strtotime($start));
+
+        $stmt = self::db()->prepare(
+            "SELECT t.*, u.name AS assigned_to_name
+             FROM tasks t
+             LEFT JOIN users u ON u.id = t.assigned_to
+             WHERE {$scopeSql} AND t.due_date BETWEEN ? AND ?
+             ORDER BY t.due_date ASC"
+        );
+        $stmt->execute(array_merge($params, [$start, $end]));
+        return $stmt->fetchAll();
+    }
 }
