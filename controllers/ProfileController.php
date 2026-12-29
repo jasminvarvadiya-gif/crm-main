@@ -85,9 +85,21 @@ final class ProfileController
         }
 
         // User's recent security logs
-        $logStmt = $pdo->prepare('SELECT event_type, ip_address, details, created_at FROM security_logs WHERE user_id = ? ORDER BY created_at DESC LIMIT 6');
+        $logStmt = $pdo->prepare('SELECT event_type, ip_address, details, created_at FROM security_logs WHERE user_id = ? ORDER BY created_at DESC LIMIT 10');
         $logStmt->execute([$uid]);
         $securityLogs = $logStmt->fetchAll();
+
+        // User's own CRM activity timeline (calls, meetings, notes, conversions, stage changes)
+        $actStmt = $pdo->prepare(
+            'SELECT a.*, u.name AS user_name
+             FROM activities a
+             LEFT JOIN users u ON u.id = a.user_id
+             WHERE a.user_id = ?
+             ORDER BY a.created_at DESC, a.id DESC
+             LIMIT 20'
+        );
+        $actStmt->execute([$uid]);
+        $myActivities = $actStmt->fetchAll();
 
         Blade::render('user.profile.index', [
             'pageTitle'    => 'My Profile — ' . APP_NAME,
@@ -97,6 +109,7 @@ final class ProfileController
             'stats'        => $stats,
             'teamMembers'  => $teamMembers,
             'securityLogs' => $securityLogs,
+            'myActivities' => $myActivities,
             'sessionInfo'  => Auth::sessionInfo(),
         ]);
     }
