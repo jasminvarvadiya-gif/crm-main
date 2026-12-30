@@ -210,7 +210,38 @@ final class AdminController
             'flash'        => Response::consumeFlash(),
             'backups'      => AdminSettings::backups(),
             'securityLogs' => AdminSettings::securityLogs(25),
+            'settings'     => AdminSettings::getSettings(),
         ]);
+    }
+
+    public static function toggleMaintenance(): void
+    {
+        $user = RBAC::requireAdmin();
+        Csrf::verifyOrAbort();
+
+        $enable = ($_POST['maintenance_mode'] ?? '0') === '1' ? '1' : '0';
+        $message = Validator::cleanString($_POST['maintenance_message'] ?? '', 300);
+        if ($message === '') {
+            $message = 'We are currently performing scheduled maintenance and database backups. Please check back in a few minutes.';
+        }
+
+        AdminSettings::saveSetting('maintenance_mode', $enable);
+        AdminSettings::saveSetting('maintenance_message', $message);
+
+        Auth::logSecurityEvent(
+            (int)$user['id'],
+            $enable === '1' ? 'maintenance_enabled' : 'maintenance_disabled',
+            $enable === '1' ? 'Maintenance mode turned ON by administrator' : 'Maintenance mode turned OFF — system is live',
+            $user['email'] ?? null
+        );
+
+        Response::flash(
+            'success',
+            $enable === '1'
+                ? 'Maintenance Mode is now ON. Managers and Staff see a 503 maintenance notice; Admins keep full access.'
+                : 'Maintenance Mode is now OFF. All panels are live again.'
+        );
+        Response::redirect(route_url('admin/backups'));
     }
 
     public static function createBackup(): void

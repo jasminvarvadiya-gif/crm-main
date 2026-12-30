@@ -148,8 +148,32 @@ $routes = [
         'admin/custom-fields/store'   => [AdminController::class, 'storeCustomField'],
         'admin/custom-fields/delete'  => [AdminController::class, 'deleteCustomField'],
         'admin/backups/create'        => [AdminController::class, 'createBackup'],
+        'admin/maintenance/toggle'    => [AdminController::class, 'toggleMaintenance'],
     ],
 ];
+
+// Enforce Maintenance Mode for non-admin users when enabled in Admin -> Backups & Security
+$__maintenanceAllowed = ['login', 'logout', 'admin/backups', 'admin/backups/download', 'admin/backups/create', 'admin/maintenance/toggle'];
+if (!in_array($route, $__maintenanceAllowed, true)) {
+    try {
+        $__sysSettings = AdminSettings::getSettings();
+        if (($__sysSettings['maintenance_mode'] ?? '0') === '1' && !RBAC::isAdmin()) {
+            http_response_code(503);
+            header('Retry-After: 300');
+            $__ajaxRoutes = ['search/quick', 'notifications', 'chat/poll', 'chat/send', 'deals/move-stage', 'notifications/read'];
+            if (in_array($route, $__ajaxRoutes, true)) {
+                Response::json(['error' => 'System is currently in maintenance mode.'], 503);
+            }
+            Blade::render('auth.maintenance', [
+                'pageTitle'          => 'Maintenance Mode — ' . APP_NAME,
+                'maintenanceMessage' => (string)($__sysSettings['maintenance_message'] ?? 'We are currently performing scheduled maintenance and database backups. Please check back in a few minutes.'),
+            ]);
+            exit;
+        }
+    } catch (Throwable) {
+        // Ignore if database is not yet initialized
+    }
+}
 
 if (isset($routes[$method][$route])) {
     [$controller, $action] = $routes[$method][$route];
