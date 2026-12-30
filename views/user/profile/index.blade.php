@@ -57,7 +57,7 @@
     display: grid; place-items: center; color: #fff;
     font-size: 32px; font-weight: 800; overflow: hidden; flex-shrink: 0;
   }
-  .avatar-online-dot {
+  .avatar-online-dot {.
     position: absolute; top: 6px; left: 6px; width: 12px; height: 12px;
     border-radius: 50%; background: #22c55e; border: 2.5px solid #fff;
     box-shadow: 0 0 8px rgba(34, 197, 94, 0.8);
