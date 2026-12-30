@@ -30,7 +30,14 @@ final class DashboardController
             $data['allUsers']      = User::all();
         }
 
-        Blade::render('user.dashboard', $data);
+        $role = $user['role'] ?? ROLE_MEMBER;
+        $view = match ($role) {
+            ROLE_ADMIN   => 'admin.dashboard',
+            ROLE_MANAGER => 'manager.dashboard',
+            default      => 'staff.dashboard',
+        };
+
+        Blade::render($view, $data);
     }
 
     /**
