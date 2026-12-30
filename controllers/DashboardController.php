@@ -7,7 +7,7 @@ final class DashboardController
     {
         $user = Auth::requireAuth();
 
-        Blade::render('user.dashboard', [
+        $data = [
             'pageTitle'         => 'Dashboard — ' . APP_NAME,
             'activeNav'         => 'dashboard',
             'user'              => $user,
@@ -17,10 +17,20 @@ final class DashboardController
             'revenueTrend'      => Report::monthlyRevenueTrend($user, 6),
             'winLoss'           => Report::winLossSummary($user),
             'salesTargets'      => Report::salesTargets($user, date('Y-m')),
+            'teamPerformance'   => Report::teamPerformance($user),
             'upcomingTasks'     => Task::upcoming($user, 6),
             'recentActivities'  => Activity::recent([], $user, 8),
             'recentLeads'       => array_slice(Lead::list([], $user), 0, 5),
-        ]);
+        ];
+
+        if (($user['role'] ?? '') === 'admin') {
+            $data['leadSources']   = Report::leadsBySource($user);
+            $data['securityLogs']  = AdminSettings::securityLogs(6);
+            $data['backups']       = AdminSettings::backups();
+            $data['allUsers']      = User::all();
+        }
+
+        Blade::render('user.dashboard', $data);
     }
 
     /**
