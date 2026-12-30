@@ -77,7 +77,36 @@ final class Blade
     private static function resolvePath(string $view): string
     {
         $relative = str_replace('.', DIRECTORY_SEPARATOR, $view);
-        return VIEWS_PATH . DIRECTORY_SEPARATOR . $relative . '.blade.php';
+        $candidates = [];
+
+        if (str_starts_with($view, 'admin.')) {
+            $sub = substr($relative, 6);
+            $candidates[] = ROOT_PATH . DIRECTORY_SEPARATOR . 'admin' . DIRECTORY_SEPARATOR . 'views' . DIRECTORY_SEPARATOR . $sub . '.blade.php';
+        } elseif (str_starts_with($view, 'user.')) {
+            $sub = substr($relative, 5);
+            $candidates[] = ROOT_PATH . DIRECTORY_SEPARATOR . 'manager' . DIRECTORY_SEPARATOR . 'views' . DIRECTORY_SEPARATOR . $sub . '.blade.php';
+            $candidates[] = ROOT_PATH . DIRECTORY_SEPARATOR . 'staff' . DIRECTORY_SEPARATOR . 'views' . DIRECTORY_SEPARATOR . $sub . '.blade.php';
+        } elseif (str_starts_with($view, 'manager.')) {
+            $sub = substr($relative, 8);
+            $candidates[] = ROOT_PATH . DIRECTORY_SEPARATOR . 'manager' . DIRECTORY_SEPARATOR . 'views' . DIRECTORY_SEPARATOR . $sub . '.blade.php';
+        } elseif (str_starts_with($view, 'staff.')) {
+            $sub = substr($relative, 6);
+            $candidates[] = ROOT_PATH . DIRECTORY_SEPARATOR . 'staff' . DIRECTORY_SEPARATOR . 'views' . DIRECTORY_SEPARATOR . $sub . '.blade.php';
+        }
+
+        // Shared / direct fallbacks (layouts.*, components.*, auth.*, etc.)
+        $candidates[] = ROOT_PATH . DIRECTORY_SEPARATOR . 'staff' . DIRECTORY_SEPARATOR . 'views' . DIRECTORY_SEPARATOR . $relative . '.blade.php';
+        $candidates[] = ROOT_PATH . DIRECTORY_SEPARATOR . 'manager' . DIRECTORY_SEPARATOR . 'views' . DIRECTORY_SEPARATOR . $relative . '.blade.php';
+        $candidates[] = ROOT_PATH . DIRECTORY_SEPARATOR . 'admin' . DIRECTORY_SEPARATOR . 'views' . DIRECTORY_SEPARATOR . $relative . '.blade.php';
+        $candidates[] = VIEWS_PATH . DIRECTORY_SEPARATOR . $relative . '.blade.php';
+
+        foreach ($candidates as $path) {
+            if (is_file($path)) {
+                return $path;
+            }
+        }
+
+        return $candidates[0];
     }
 
     private static function compile(string $code): string
