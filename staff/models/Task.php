@@ -36,15 +36,21 @@ final class Task extends BaseModel
 
     public static function upcoming(?array $user = null, int $limit = 6): array
     {
+        $safeLimit = max(1, min(100, $limit));
         [$scopeSql, $params] = RBAC::scopeSql('t.assigned_to', $user);
         $sql = "SELECT t.*, u.name AS assigned_to_name
                 FROM tasks t
                 LEFT JOIN users u ON u.id = t.assigned_to
                 WHERE {$scopeSql} AND t.status IN ('pending', 'in_progress')
                 ORDER BY t.due_date ASC
-                LIMIT {$limit}";
+                LIMIT ?";
         $stmt = self::db()->prepare($sql);
-        $stmt->execute($params);
+        $i = 1;
+        foreach ($params as $val) {
+            $stmt->bindValue($i++, $val);
+        }
+        $stmt->bindValue($i, $safeLimit, PDO::PARAM_INT);
+        $stmt->execute();
         return $stmt->fetchAll();
     }
 

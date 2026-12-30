@@ -31,16 +31,16 @@
        Social Amplifiers CRM — Forest Obsidian & Signal Emerald (v4)
        ===================================================================== */
     :root {
-      --bg-canvas: #f3efe6;
-      --bg-surface: #faf7f2;
-      --bg-subtle: #ece7dc;
-      --border: #e2dcd0;
-      --border-strong: #cfc7b8;
+      --bg-canvas: #ebe2ca;
+      --bg-surface: #f4edd9;
+      --bg-subtle: #e2d6b9;
+      --border: #d5c7a4;
+      --border-strong: #c0b088;
 
-      --text-primary: #1f1c18;
-      --text-secondary: #4a443c;
-      --text-muted: #726a5f;
-      --text-faint: #9a9184;
+      --text-primary: #2b2416;
+      --text-secondary: #4d4129;
+      --text-muted: #6f6043;
+      --text-faint: #948464;
 
       --primary: #0f4c45;
       --primary-hover: #0a3631;
@@ -80,9 +80,9 @@
       --radius-lg: 15px;
       --radius: 10px;
       --radius-sm: 8px;
-      --shadow-xs: 0 1px 2px rgba(31, 28, 24, 0.04);
-      --shadow-sm: 0 4px 12px rgba(31, 28, 24, 0.05), 0 1px 2px rgba(31, 28, 24, 0.03);
-      --shadow-md: 0 14px 32px rgba(31, 28, 24, 0.11);
+      --shadow-xs: 0 1px 2px rgba(43, 36, 22, 0.05);
+      --shadow-sm: 0 4px 12px rgba(43, 36, 22, 0.07), 0 1px 2px rgba(43, 36, 22, 0.04);
+      --shadow-md: 0 14px 32px rgba(43, 36, 22, 0.14);
       --sidebar-w: 256px;
       --sidebar-collapsed-w: 74px;
       --text-main: var(--text-primary);
@@ -383,7 +383,7 @@
 
     /* ---- Floating Architectural Topbar ---- */
     .crm-topbar {
-      background: rgba(250, 247, 242, 0.92);
+      background: rgba(244, 237, 217, 0.94);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--border);

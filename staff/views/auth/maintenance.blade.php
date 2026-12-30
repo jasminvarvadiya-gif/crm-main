@@ -20,20 +20,20 @@
     width: 7px; height: 7px; border-radius: 50%; background: #d97706;
   }
   .mnt-title {
-    margin: 0 0 8px; font-size: 24px; font-weight: 800; letter-spacing: -0.025em; color: #1f1c18;
+    margin: 0 0 8px; font-size: 24px; font-weight: 800; letter-spacing: -0.025em; color: #2b2416;
   }
   .mnt-msg {
-    margin: 0 auto 22px; font-size: 14px; line-height: 1.6; color: #4a443c; max-width: 360px;
+    margin: 0 auto 22px; font-size: 14px; line-height: 1.6; color: #4d4129; max-width: 360px;
   }
   .mnt-meta {
-    padding: 12px 14px; border-radius: 12px; background: #ece7dc; border: 1px solid #e2dcd0;
-    font-size: 12px; color: #4a443c; margin-bottom: 20px;
+    padding: 12px 14px; border-radius: 12px; background: #e2d6b9; border: 1px solid #d5c7a4;
+    font-size: 12px; color: #4d4129; margin-bottom: 20px;
   }
   .mnt-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
   .mnt-btn-outline {
-    background: #faf7f2; color: #1f1c18; border: 1px solid #cfc7b8;
+    background: #f4edd9; color: #2b2416; border: 1px solid #c0b088;
   }
-  .mnt-btn-outline:hover { background: #ece7dc; }
+  .mnt-btn-outline:hover { background: #e2d6b9; }
 </style>
 @endsection
 

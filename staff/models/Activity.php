@@ -77,28 +77,37 @@ final class Activity extends BaseModel
             $params[] = $filters['related_type'];
         }
 
+        $safeLimit = max(1, min(200, $limit));
         $sql = "SELECT a.*, u.name AS user_name, u.avatar_color
                 FROM activities a
                 LEFT JOIN users u ON u.id = a.user_id
                 WHERE " . implode(' AND ', $where) . "
                 ORDER BY a.created_at DESC, a.id DESC
-                LIMIT {$limit}";
+                LIMIT ?";
         $stmt = self::db()->prepare($sql);
-        $stmt->execute($params);
+        $i = 1;
+        foreach ($params as $val) {
+            $stmt->bindValue($i++, $val);
+        }
+        $stmt->bindValue($i, $safeLimit, PDO::PARAM_INT);
+        $stmt->execute();
         return $stmt->fetchAll();
     }
 
     public static function forUser(int $userId, int $limit = 20): array
     {
+        $safeLimit = max(1, min(200, $limit));
         $stmt = self::db()->prepare(
-            "SELECT a.*, u.name AS user_name
+            'SELECT a.*, u.name AS user_name
              FROM activities a
              LEFT JOIN users u ON u.id = a.user_id
              WHERE a.user_id = ?
              ORDER BY a.created_at DESC, a.id DESC
-             LIMIT {$limit}"
+             LIMIT ?'
         );
-        $stmt->execute([$userId]);
+        $stmt->bindValue(1, $userId, PDO::PARAM_INT);
+        $stmt->bindValue(2, $safeLimit, PDO::PARAM_INT);
+        $stmt->execute();
         return $stmt->fetchAll();
     }
 }

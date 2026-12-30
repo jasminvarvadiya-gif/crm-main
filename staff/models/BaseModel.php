@@ -35,8 +35,14 @@ abstract class BaseModel
         $page = min($page, $totalPages);
         $offset = ($page - 1) * $perPage;
 
-        $dStmt = $pdo->prepare($dataSql . " LIMIT {$perPage} OFFSET {$offset}");
-        $dStmt->execute($params);
+        $dStmt = $pdo->prepare($dataSql . ' LIMIT ? OFFSET ?');
+        $i = 1;
+        foreach ($params as $val) {
+            $dStmt->bindValue($i++, $val);
+        }
+        $dStmt->bindValue($i++, $perPage, PDO::PARAM_INT);
+        $dStmt->bindValue($i, $offset, PDO::PARAM_INT);
+        $dStmt->execute();
 
         return [
             'items'       => $dStmt->fetchAll(),

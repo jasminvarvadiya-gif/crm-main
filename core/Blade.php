@@ -9,6 +9,7 @@ final class Blade
 {
     private static array $sections = [];
     private static array $sectionStack = [];
+    private static array $resolvedPaths = [];
 
     public static function render(string $view, array $data = []): void
     {
@@ -76,6 +77,9 @@ final class Blade
 
     private static function resolvePath(string $view): string
     {
+        if (isset(self::$resolvedPaths[$view])) {
+            return self::$resolvedPaths[$view];
+        }
         $relative = str_replace('.', DIRECTORY_SEPARATOR, $view);
         $candidates = [];
 
@@ -102,10 +106,12 @@ final class Blade
 
         foreach ($candidates as $path) {
             if (is_file($path)) {
+                self::$resolvedPaths[$view] = $path;
                 return $path;
             }
         }
 
+        self::$resolvedPaths[$view] = $candidates[0];
         return $candidates[0];
     }
 

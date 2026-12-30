@@ -28,10 +28,13 @@ final class Notification extends BaseModel
 
     public static function recentForUser(int $userId, int $limit = 8): array
     {
+        $safeLimit = max(1, min(100, $limit));
         $stmt = self::db()->prepare(
-            "SELECT * FROM notifications WHERE user_id = ? ORDER BY is_read ASC, created_at DESC LIMIT {$limit}"
+            'SELECT * FROM notifications WHERE user_id = ? ORDER BY is_read ASC, created_at DESC LIMIT ?'
         );
-        $stmt->execute([$userId]);
+        $stmt->bindValue(1, $userId, PDO::PARAM_INT);
+        $stmt->bindValue(2, $safeLimit, PDO::PARAM_INT);
+        $stmt->execute();
         return $stmt->fetchAll();
     }
 

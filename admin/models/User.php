@@ -120,8 +120,11 @@ final class User extends BaseModel
 
     public static function securityLogsFor(int $id, int $limit = 10): array
     {
-        $stmt = self::db()->prepare("SELECT event_type, ip_address, details, created_at FROM security_logs WHERE user_id = ? ORDER BY created_at DESC LIMIT {$limit}");
-        $stmt->execute([$id]);
+        $safeLimit = max(1, min(100, $limit));
+        $stmt = self::db()->prepare('SELECT event_type, ip_address, details, created_at FROM security_logs WHERE user_id = ? ORDER BY created_at DESC LIMIT ?');
+        $stmt->bindValue(1, $id, PDO::PARAM_INT);
+        $stmt->bindValue(2, $safeLimit, PDO::PARAM_INT);
+        $stmt->execute();
         return $stmt->fetchAll();
     }
 

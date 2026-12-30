@@ -51,13 +51,19 @@ final class AdminSettings extends BaseModel
         self::db()->prepare('DELETE FROM pipeline_stages WHERE id = ?')->execute([$id]);
     }
 
+    private static ?array $settingsCache = null;
+
     public static function getSettings(): array
     {
+        if (self::$settingsCache !== null) {
+            return self::$settingsCache;
+        }
         $rows = self::db()->query('SELECT setting_key, setting_value FROM system_settings')->fetchAll();
         $out = [];
         foreach ($rows as $r) {
             $out[$r['setting_key']] = $r['setting_value'];
         }
+        self::$settingsCache = $out;
         return $out;
     }
 
@@ -68,6 +74,9 @@ final class AdminSettings extends BaseModel
              ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)'
         );
         $stmt->execute([$key, $value]);
+        if (self::$settingsCache !== null) {
+            self::$settingsCache[$key] = $value;
+        }
     }
 
     public static function backups(): array
@@ -82,13 +91,17 @@ final class AdminSettings extends BaseModel
 
     public static function securityLogs(int $limit = 30): array
     {
-        return self::db()->query(
-            "SELECT s.*, u.name AS user_name, u.email AS user_email
+        $safeLimit = max(1, min(500, $limit));
+        $stmt = self::db()->prepare(
+            'SELECT s.*, u.name AS user_name, u.email AS user_email
              FROM security_logs s
              LEFT JOIN users u ON u.id = s.user_id
              ORDER BY s.created_at DESC
-             LIMIT {$limit}"
-        )->fetchAll();
+             LIMIT ?'
+        );
+        $stmt->bindValue(1, $safeLimit, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll();
     }
 
     /**
