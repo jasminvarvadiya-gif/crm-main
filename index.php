@@ -98,6 +98,7 @@ $routes = [
         'activities'             => [ActivityController::class, 'index'],
         'chat'                   => [ChatController::class, 'index'],
         'chat/poll'              => [ChatController::class, 'poll'],
+        'chat/file'              => [ChatController::class, 'file'],
         'reports'                => [ReportController::class, 'index'],
         'reports/export'         => [ReportController::class, 'exportCsv'],
         'profile'                => [ProfileController::class, 'index'],
@@ -129,6 +130,8 @@ $routes = [
         'tasks/delete'                => [TaskController::class, 'delete'],
         'activities/store'            => [ActivityController::class, 'store'],
         'chat/send'                   => [ChatController::class, 'send'],
+        'chat/edit'                   => [ChatController::class, 'edit'],
+        'chat/delete'                 => [ChatController::class, 'delete'],
         'reports/targets/save'        => [ReportController::class, 'saveTarget'],
         'notifications/read'          => [NotificationController::class, 'markRead'],
         'profile/update'              => [ProfileController::class, 'updateInfo'],
@@ -160,7 +163,7 @@ if (!in_array($route, $__maintenanceAllowed, true)) {
         if (($__sysSettings['maintenance_mode'] ?? '0') === '1' && !RBAC::isAdmin()) {
             http_response_code(503);
             header('Retry-After: 300');
-            $__ajaxRoutes = ['search/quick', 'notifications', 'chat/poll', 'chat/send', 'deals/move-stage', 'notifications/read'];
+            $__ajaxRoutes = ['search/quick', 'notifications', 'chat/poll', 'chat/send', 'chat/edit', 'chat/delete', 'deals/move-stage', 'notifications/read'];
             if (in_array($route, $__ajaxRoutes, true)) {
                 Response::json(['error' => 'System is currently in maintenance mode.'], 503);
             }

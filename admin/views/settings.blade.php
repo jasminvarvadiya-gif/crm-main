@@ -209,8 +209,8 @@
               </select>
             </div>
             <div class="form-group">
-              <label class="form-label">Field Label *</label>
-              <input type="text" name="field_label" class="form-control" required placeholder="e.g. Tax ID">
+            <label class="form-label">Field Label *</label>
+            <input type="text" name="field_label" class="form-control" required placeholder="e.g. Tax ID">
             </div>
             <div class="form-group">
               <label class="form-label">Type</label>
