@@ -223,7 +223,16 @@
     .sidebar-nav::-webkit-scrollbar { display: none; }
 
     /* Smooth scrolling & hidden scrollbars across layout while preserving scroll */
-    html, body, .sidebar-nav, .table-wrap, .kanban-board, .search-results-menu, .drawer-body {
+    html, body {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    html.lenis, html.lenis body { height: auto; }
+    .lenis.lenis-smooth { scroll-behavior: auto !important; }
+    .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+    .lenis.lenis-stopped { overflow: hidden; }
+    .lenis.lenis-smooth iframe { pointer-events: none; }
+    .sidebar-nav, .table-wrap, .kanban-board, .search-results-menu, .drawer-body {
       scroll-behavior: smooth;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
@@ -1488,6 +1497,7 @@
     window.closeCrmDrawer = () => {
       drawer && drawer.classList.remove('open');
       drawerBackdrop && drawerBackdrop.classList.remove('open');
+      window.__lenis && window.__lenis.start();
     };
 
     window.openCrmDrawer = ({ title, subtitle, badgeHtml, fields, viewUrl, editUrl }) => {
@@ -1511,10 +1521,75 @@
 
       drawer.classList.add('open');
       drawerBackdrop.classList.add('open');
+      window.__lenis && window.__lenis.stop();
     };
 
     drawerClose && drawerClose.addEventListener('click', window.closeCrmDrawer);
     drawerBackdrop && drawerBackdrop.addEventListener('click', window.closeCrmDrawer);
+  });
+</script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" defer></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    // Respect reduced-motion preference & skip on full-viewport locked Chat view
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (document.querySelector('.chat-shell')) return;
+    if (typeof window.Lenis !== 'function') return;
+
+    // Prevent Lenis from hijacking scroll inside nested scrollable panels
+    const preventSelectors = [
+      '.sidebar-nav',
+      '.drawer-body',
+      '.search-results-menu',
+      '.dropdown-menu',
+      '.kanban-board',
+      '.table-wrap',
+      '.modal-body',
+      '.chat-messages',
+      '.roster-list',
+      'textarea',
+    ];
+    document.querySelectorAll(preventSelectors.join(',')).forEach((el) => {
+      if (!el.hasAttribute('data-lenis-prevent')) {
+        el.setAttribute('data-lenis-prevent', '');
+      }
+    });
+
+    const lenis = new window.Lenis({
+      duration: 1.05,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      orientation: 'vertical',
+      gestureOrientation: 'vertical',
+      smoothWheel: true,
+      wheelMultiplier: 0.95,
+      touchMultiplier: 1.4,
+      infinite: false,
+    });
+    window.__lenis = lenis;
+
+    function raf(time) {
+      lenis.raf(time);
+      requestAnimationFrame(raf);
+    }
+    requestAnimationFrame(raf);
+
+    // Smooth scroll for same-page hash anchors
+    document.addEventListener('click', (e) => {
+      const link = e.target.closest('a[href^="#"]');
+      if (!link) return;
+      const hash = link.getAttribute('href');
+      if (!hash || hash === '#') return;
+      const target = document.querySelector(hash);
+      if (target) {
+        e.preventDefault();
+        lenis.scrollTo(target, { offset: -80 });
+      }
+    });
+
+    // Keep scroll height synced when dynamic DOM updates happen
+    if (window.ResizeObserver && document.body) {
+      new ResizeObserver(() => lenis.resize()).observe(document.body);
+    }
   });
 </script>
 @yield('scripts')

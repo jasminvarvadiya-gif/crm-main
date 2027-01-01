@@ -13,36 +13,53 @@
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 14px;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
   }
   .co-sum-box {
     background: var(--bg-surface);
     border: 1px solid var(--border);
-    border-radius: 14px;
+    border-radius: 16px;
     padding: 15px 18px;
     box-shadow: var(--shadow-xs);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
     position: relative;
     overflow: hidden;
+    transition: border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+  }
+  .co-sum-box:hover {
+    border-color: var(--cs-col, var(--border-strong));
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
   }
   .co-sum-box::after {
     content: '';
     position: absolute;
-    left: 0; right: 0; bottom: 0; height: 3px;
-    background: linear-gradient(90deg, var(--primary), var(--accent));
-    opacity: 0.7;
+    left: 16px; right: 16px; bottom: 0; height: 2.5px;
+    border-radius: 999px 999px 0 0;
+    background: var(--cs-col, var(--primary));
+    opacity: 0.78;
+  }
+  .co-sum-ico {
+    width: 38px; height: 38px; border-radius: 11px;
+    display: grid; place-items: center; flex-shrink: 0;
+    background: var(--cs-soft, var(--primary-soft));
+    color: var(--cs-col, var(--primary));
   }
   .co-sum-lbl {
-    font-size: 11px;
-    font-weight: 700;
+    font-size: 10.5px;
+    font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: var(--text-muted);
   }
   .co-sum-val {
-    font-size: 23px;
+    font-size: 22px;
     font-weight: 800;
     color: var(--text-primary);
-    margin-top: 4px;
+    margin-top: 3px;
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.025em;
   }
@@ -55,15 +72,33 @@
     flex-wrap: wrap;
     background: var(--bg-surface);
     border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 11px 14px;
+    border-radius: 15px;
+    padding: 10px 14px;
     margin-bottom: 18px;
     box-shadow: var(--shadow-xs);
   }
-  .co-search-form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; flex: 1; }
-  .co-search-form .form-control {
-    flex: 1; min-width: 210px; max-width: 380px; border-radius: 999px; padding: 7.5px 14px;
+  .co-search-form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; flex: 1 1 320px; }
+  .co-search-wrap { position: relative; flex: 1 1 240px; max-width: 480px; }
+  .co-search-wrap svg {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    color: var(--text-muted); pointer-events: none;
   }
+  .co-search-wrap .form-control {
+    width: 100%; border-radius: 999px; padding: 8px 14px 8px 34px;
+    background: var(--bg-canvas);
+  }
+  .co-toolbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .co-tier-tabs {
+    display: inline-flex; gap: 3px; padding: 3px; border-radius: 999px;
+    background: var(--bg-canvas); border: 1px solid var(--border);
+  }
+  .co-tier-tab {
+    border: 0; background: transparent; padding: 5px 11px; border-radius: 999px;
+    font-family: inherit; font-size: 11.5px; font-weight: 700; color: var(--text-muted);
+    cursor: pointer; transition: all 0.14s ease;
+  }
+  .co-tier-tab:hover { color: var(--text-primary); }
+  .co-tier-tab.active { background: var(--bg-surface); color: var(--text-primary); box-shadow: var(--shadow-xs); }
 
   .co-grid {
     display: grid;
@@ -92,29 +127,29 @@
 
   /* Unique Patterned Banner with Giant Watermark Monogram */
   .co-banner {
-    height: 76px;
+    height: 62px;
     position: relative;
     overflow: hidden;
     background:
-      radial-gradient(circle at 86% 24%, rgba(255,255,255,0.24) 0%, transparent 42%),
+      radial-gradient(circle at 86% 24%, rgba(255,255,255,0.22) 0%, transparent 42%),
       linear-gradient(125deg, var(--card-c1, var(--primary)) 0%, var(--card-c2, var(--accent)) 100%);
   }
   .co-banner::before {
     content: '';
     position: absolute;
     inset: 0;
-    background-image: radial-gradient(rgba(255,255,255,0.18) 1px, transparent 1px);
+    background-image: radial-gradient(rgba(255,255,255,0.16) 1px, transparent 1px);
     background-size: 14px 14px;
     pointer-events: none;
   }
   .co-watermark {
     position: absolute;
     right: 14px;
-    bottom: -14px;
-    font-size: 62px;
+    bottom: -16px;
+    font-size: 56px;
     font-weight: 900;
     line-height: 1;
-    color: rgba(255, 255, 255, 0.18);
+    color: rgba(255, 255, 255, 0.16);
     letter-spacing: -0.05em;
     pointer-events: none;
     user-select: none;
@@ -329,37 +364,67 @@
     $totalPipeline  = array_sum(array_map(static fn($r) => (float)($r['total_deal_value'] ?? 0), $companies));
   @endphp
 
-  <!-- Theme-Synced Summary Boxes -->
+  <!-- Semantic Summary Boxes -->
   <div class="co-summary-strip">
-    <div class="co-sum-box">
-      <div class="co-sum-lbl">Total Companies</div>
-      <div class="co-sum-val">{{ $totalCompanies }}</div>
+    <div class="co-sum-box" style="--cs-col:var(--primary);--cs-soft:var(--primary-soft);">
+      <div>
+        <div class="co-sum-lbl">Total Companies</div>
+        <div class="co-sum-val">{{ $totalCompanies }}</div>
+      </div>
+      <span class="co-sum-ico">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01"/><path d="M9 12v.01"/><path d="M9 15v.01"/></svg>
+      </span>
     </div>
-    <div class="co-sum-box">
-      <div class="co-sum-lbl">Linked Contacts</div>
-      <div class="co-sum-val">{{ $totalContacts }}</div>
+    <div class="co-sum-box" style="--cs-col:#0284c7;--cs-soft:var(--info-soft);">
+      <div>
+        <div class="co-sum-lbl">Linked Contacts</div>
+        <div class="co-sum-val">{{ $totalContacts }}</div>
+      </div>
+      <span class="co-sum-ico">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>
+      </span>
     </div>
-    <div class="co-sum-box">
-      <div class="co-sum-lbl">Total Deals</div>
-      <div class="co-sum-val">{{ $totalDeals }}</div>
+    <div class="co-sum-box" style="--cs-col:#7c3aed;--cs-soft:var(--purple-soft);">
+      <div>
+        <div class="co-sum-lbl">Total Deals</div>
+        <div class="co-sum-val">{{ $totalDeals }}</div>
+      </div>
+      <span class="co-sum-ico">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="5" height="18" rx="1.5"/><rect x="10" y="3" width="5" height="12" rx="1.5"/><rect x="17" y="3" width="4" height="16" rx="1.5"/></svg>
+      </span>
     </div>
-    <div class="co-sum-box">
-      <div class="co-sum-lbl">Combined Pipeline</div>
-      <div class="co-sum-val" style="color:var(--primary);">{{ format_money($totalPipeline) }}</div>
+    <div class="co-sum-box" style="--cs-col:#059669;--cs-soft:var(--success-soft);">
+      <div>
+        <div class="co-sum-lbl">Combined Pipeline</div>
+        <div class="co-sum-val">{{ format_money($totalPipeline) }}</div>
+      </div>
+      <span class="co-sum-ico">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      </span>
     </div>
   </div>
 
-  <!-- Search Toolbar -->
+  <!-- Search & Tier Filter Toolbar -->
   <div class="co-toolbar">
     <form method="GET" action="{{ BASE_URL }}/index.php" class="co-search-form">
       <input type="hidden" name="r" value="companies">
-      <input type="text" name="search" class="form-control" value="{{ $search }}" placeholder="Search company, industry, city, or email...">
+      <div class="co-search-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" name="search" class="form-control" value="{{ $search }}" placeholder="Search company, industry, city, or email...">
+      </div>
       <button type="submit" class="btn btn-primary btn-sm" style="border-radius:999px;">Search</button>
       @if ($search !== '')
         <a href="{{ route_url('companies') }}" class="btn btn-outline btn-sm" style="border-radius:999px;">Reset</a>
       @endif
     </form>
-    <span class="badge badge-primary">{{ $totalCompanies }} Organization(s)</span>
+    <div class="co-toolbar-right">
+      <div class="co-tier-tabs" role="tablist" aria-label="Filter account tier">
+        <button type="button" class="co-tier-tab active" data-tier="all">All</button>
+        <button type="button" class="co-tier-tab" data-tier="key">Key Accounts</button>
+        <button type="button" class="co-tier-tab" data-tier="active">Active</button>
+      </div>
+      <span class="badge badge-gray" id="coCountBadge">{{ $totalCompanies }} {{ $totalCompanies === 1 ? 'Organization' : 'Organizations' }}</span>
+    </div>
   </div>
 
   <!-- Bento Box Company Cards -->
@@ -391,7 +456,7 @@
           $sharePct = $totalPipeline > 0 ? round(((float)$co['total_deal_value'] / $totalPipeline) * 100) : 0;
           $isKeyAccount = (float)$co['total_deal_value'] >= 50000;
         @endphp
-        <article class="co-card" style="--card-c1:{{ $pal[0] }};--card-c2:{{ $pal[1] }};">
+        <article class="co-card" data-tier="{{ $isKeyAccount ? 'key' : 'active' }}" style="--card-c1:{{ $pal[0] }};--card-c2:{{ $pal[1] }};">
           <div class="co-banner">
             <span class="co-tier-pill">{{ $isKeyAccount ? 'Key Account' : 'Active' }}</span>
             <span class="co-watermark">{{ $initials }}</span>
@@ -458,4 +523,29 @@
       @endforeach
     </div>
   @endif
+@endsection
+
+@section('scripts')
+<script>
+  (function () {
+    var tabs = document.querySelectorAll('.co-tier-tab');
+    var cards = document.querySelectorAll('.co-grid .co-card');
+    var badge = document.getElementById('coCountBadge');
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        var tier = tab.getAttribute('data-tier') || 'all';
+        tabs.forEach(function (t) { t.classList.toggle('active', t === tab); });
+        var shown = 0;
+        cards.forEach(function (card) {
+          var match = (tier === 'all' || card.getAttribute('data-tier') === tier);
+          card.style.display = match ? '' : 'none';
+          if (match) shown++;
+        });
+        if (badge) {
+          badge.textContent = shown + ' ' + (shown === 1 ? 'Organization' : 'Organizations');
+        }
+      });
+    });
+  })();
+</script>
 @endsection
