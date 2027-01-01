@@ -15,6 +15,9 @@ ServerSignature Off
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
+    # Block direct HTTP access to internal MVC, config, core, database, storage & backup directories
+    RewriteRule ^(config|core|admin|manager|staff|database|storage|backups)(/|$) - [F,L,NC]
+
     # Block HTTP TRACE / TRACK / DELETE / PUT methods
     RewriteCond %{REQUEST_METHOD} ^(TRACE|TRACK|DELETE|PUT|PATCH) [NC]
     RewriteRule .* - [F,L]

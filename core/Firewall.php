@@ -24,22 +24,24 @@ final class Firewall
     private const SQLI_PATTERNS = [
         '/\bunion\s+(?:all\s+)?select\b/i',
         '/\bselect\b.{0,80}\bfrom\s+information_schema\b/i',
-        '/\b(?:sleep|benchmark)\s*\(\s*\d+/i',
-        '/\bload_file\s*\(/i',
+        '/\b(?:sleep|benchmark|pg_sleep)\s*\(\s*\d+/i',
+        '/\bwaitfor\s+delay\b/i',
+        '/\b(?:load_file|extractvalue|updatexml)\s*\(/i',
         '/\binto\s+(?:outfile|dumpfile)\b/i',
         '/;\s*(?:drop|truncate|alter|delete|update|insert)\s+(?:table|database|from|into)\b/i',
         '/(?:\'|"|%27|%22)\s*(?:or|and)\s+(?:\d+\s*=\s*\d+|\'[^\']*\'\s*=\s*\'[^\']*\')/i',
         '/\b(?:or|and)\s+1\s*=\s*1\b/i',
         '/\/\*!?\d{0,5}\s*select\b/i',
+        '/(?:\'|%27)\s*(?:--|#)/',
     ];
 
     /** High-confidence XSS / script injection signatures. */
     private const XSS_PATTERNS = [
-        '/<\s*script\b/i',
-        '/<\s*iframe\b/i',
-        '/javascript\s*:/i',
-        '/vbscript\s*:/i',
-        '/\bon(?:error|load|mouseover|onclick|focus|blur)\s*=/i',
+        '/<\s*(?:script|iframe|object|embed|applet)\b/i',
+        '/<\s*svg\b[^>]*\bon\w+\s*=/i',
+        '/(?:javascript|vbscript)\s*:/i',
+        '/data\s*:\s*text\/html/i',
+        '/\bon(?:error|load|mouseover|onclick|focus|blur|animationstart)\s*=/i',
     ];
 
     /** Path traversal / LFI signatures. */
@@ -66,12 +68,28 @@ final class Firewall
             self::block(405, 'invalid_method', 'Disallowed HTTP method: ' . $method);
         }
 
+        // 1b. Basic Host Header sanity check (anti Host-header injection)
+        $host = (string)($_SERVER['HTTP_HOST'] ?? '');
+        if ($host !== '' && !preg_match('/^[a-zA-Z0-9.\-:\[\]]+$/', $host)) {
+            self::block(400, 'waf_host', 'Invalid Host header');
+        }
+
+        // 1c. Request payload ceiling (30 MB hard cap against memory exhaustion)
+        $contentLen = (int)($_SERVER['CONTENT_LENGTH'] ?? 0);
+        if ($contentLen > 31457280) {
+            self::block(413, 'waf_payload_size', 'Request payload too large');
+        }
+
         // 2. Per-IP sliding-window rate limit
         self::enforceRateLimit();
 
-        // 3. Inspect raw query string for traversal / null bytes / SQLi
+        // 3. Inspect raw query string (single + double decoded) for traversal / null bytes / SQLi
         $rawQuery = urldecode((string)($_SERVER['QUERY_STRING'] ?? ''));
+        $rawQueryDouble = urldecode($rawQuery);
         self::inspectValue('QUERY_STRING', $rawQuery, true);
+        if ($rawQueryDouble !== $rawQuery) {
+            self::inspectValue('QUERY_STRING', $rawQueryDouble, true);
+        }
 
         // 4. Inspect GET & POST parameters
         self::inspectArray($_GET, 'GET');
@@ -91,7 +109,15 @@ final class Firewall
         header('X-Content-Type-Options: nosniff');
         header('Referrer-Policy: strict-origin-when-cross-origin');
         header('X-XSS-Protection: 1; mode=block');
-        header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
+        header('Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()');
+        header('Cross-Origin-Opener-Policy: same-origin');
+        header('Cross-Origin-Resource-Policy: same-origin');
+        header('X-Permitted-Cross-Domain-Policies: none');
+        $isHttps = (!empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off')
+            || strtolower((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
+        if ($isHttps) {
+            header('Strict-Transport-Security: max-age=31536000; includeSubDomains');
+        }
         header(
             "Content-Security-Policy: " .
             "default-src 'self'; " .

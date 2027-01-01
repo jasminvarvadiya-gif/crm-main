@@ -148,7 +148,7 @@
         </div>
       </div>
     </div>
-  </div>
+  </div> 
 
   <div class="admin-settings-grid">
     <div class="card">
