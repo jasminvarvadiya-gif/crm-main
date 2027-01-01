@@ -56,6 +56,68 @@ function e(?string $value): string
 }
 
 /**
+ * Validate external/internal URLs before rendering in href/src attributes.
+ * Blocks javascript:, vbscript:, data:, and protocol-relative (//) URLs.
+ */
+function safe_url(?string $url, string $fallback = '#'): string
+{
+    $raw = trim((string)($url ?? ''));
+    if ($raw === '') {
+        return $fallback;
+    }
+    // Disallow control characters / whitespace tricks
+    if (preg_match('/[\x00-\x1f\x7f]/', $raw)) {
+        return $fallback;
+    }
+    // Allow same-site relative paths (but reject protocol-relative //evil.com)
+    if (str_starts_with($raw, '/') && !str_starts_with($raw, '//')) {
+        return $raw;
+    }
+    if (preg_match('/^index\.php(\?|$)/i', $raw)) {
+        return $raw;
+    }
+    $parts = parse_url($raw);
+    $scheme = strtolower((string)($parts['scheme'] ?? ''));
+    if (in_array($scheme, ['http', 'https'], true) && !empty($parts['host'])) {
+        return $raw;
+    }
+    return $fallback;
+}
+
+/**
+ * Validate redirect targets against Open Redirect attacks (same-origin only).
+ */
+function safe_redirect_url(?string $url, string $fallback = ''): string
+{
+    $default = $fallback !== '' ? $fallback : route_url('dashboard');
+    $raw = trim((string)($url ?? ''));
+    if ($raw === '' || preg_match('/[\x00-\x1f\x7f\\\\]/', $raw)) {
+        return $default;
+    }
+    // Allow clean relative paths starting with a single /
+    if (str_starts_with($raw, '/') && !str_starts_with($raw, '//')) {
+        return $raw;
+    }
+    $parts = parse_url($raw);
+    if (!$parts || empty($parts['host'])) {
+        return $default;
+    }
+    $scheme = strtolower((string)($parts['scheme'] ?? ''));
+    if (!in_array($scheme, ['http', 'https'], true)) {
+        return $default;
+    }
+    $currentHost = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
+    $currentHostOnly = strtolower((string)(explode(':', $currentHost)[0] ?? ''));
+    $targetHost = strtolower((string)$parts['host']);
+    if ($currentHostOnly !== '' && hash_equals($currentHostOnly, $targetHost)) {
+        $path = $parts['path'] ?? '/';
+        $query = isset($parts['query']) ? '?' . $parts['query'] : '';
+        return $path . $query;
+    }
+    return $default;
+}
+
+/**
  * Neutralize CSV formula injection (Excel/Sheets) for values starting with =, +, -, @, tab, or CR.
  */
 function csv_safe(mixed $value): string

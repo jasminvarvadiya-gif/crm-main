@@ -20,7 +20,13 @@
           <span class="badge badge-info">{{ $company['industry'] ?: 'Organization' }}</span>
         </div>
         <div class="card-body">
-          <p><strong>Website:</strong> {{ $company['website'] ?: '—' }}</p>
+          <p><strong>Website:</strong>
+            @if (!empty($company['website']))
+              <a href="{{ safe_url($company['website']) }}" target="_blank" rel="noopener noreferrer">{{ $company['website'] }}</a>
+            @else
+              —
+            @endif
+          </p>
           <p><strong>Email:</strong> {{ $company['email'] ?: '—' }}</p>
           <p><strong>Phone:</strong> {{ $company['phone'] ?: '—' }}</p>
           <p><strong>Location:</strong> {{ trim(($company['city'] ?? '') . ($company['country'] ? ', ' . $company['country'] : ''), ', ') ?: '—' }}</p>

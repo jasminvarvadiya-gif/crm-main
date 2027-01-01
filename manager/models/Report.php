@@ -127,27 +127,33 @@ final class Report extends BaseModel
     }
 
     /**
-     * Global Cross-Module Search (strictly respects RBAC::scopeSql() and soft deletes).
+     * Global Cross-Module Search (strictly respects RBAC::scopeSql(), soft deletes & LIKE wildcard escaping).
      */
     public static function globalSearch(string $query, array $user): array
     {
-        $term = '%' . trim($query) . '%';
+        $clean = trim($query);
+        if (mb_strlen($clean) < 1) {
+            return ['leads' => [], 'contacts' => [], 'companies' => [], 'deals' => []];
+        }
+        // Escape SQL LIKE wildcards (\, %, _) so user input matches literally
+        $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $clean);
+        $term = '%' . $escaped . '%';
         $pdo = self::db();
 
         [$leadScope, $leadParams] = RBAC::scopeSql('owner_id', $user);
-        $lStmt = $pdo->prepare("SELECT id, full_name, company_name, email, status FROM leads WHERE {$leadScope} AND deleted_at IS NULL AND (full_name LIKE ? OR company_name LIKE ? OR email LIKE ? OR phone LIKE ?) LIMIT 15");
+        $lStmt = $pdo->prepare("SELECT id, full_name, company_name, email, status FROM leads WHERE {$leadScope} AND deleted_at IS NULL AND (full_name LIKE ? ESCAPE '\\\\' OR company_name LIKE ? ESCAPE '\\\\' OR email LIKE ? ESCAPE '\\\\' OR phone LIKE ? ESCAPE '\\\\') LIMIT 15");
         $lStmt->execute(array_merge($leadParams, [$term, $term, $term, $term]));
 
         [$cScope, $cParams] = RBAC::scopeSql('owner_id', $user);
-        $cStmt = $pdo->prepare("SELECT id, first_name, last_name, email, phone, status FROM contacts WHERE {$cScope} AND deleted_at IS NULL AND (first_name LIKE ? OR last_name LIKE ? OR email LIKE ? OR phone LIKE ?) LIMIT 15");
+        $cStmt = $pdo->prepare("SELECT id, first_name, last_name, email, phone, status FROM contacts WHERE {$cScope} AND deleted_at IS NULL AND (first_name LIKE ? ESCAPE '\\\\' OR last_name LIKE ? ESCAPE '\\\\' OR email LIKE ? ESCAPE '\\\\' OR phone LIKE ? ESCAPE '\\\\') LIMIT 15");
         $cStmt->execute(array_merge($cParams, [$term, $term, $term, $term]));
 
         [$coScope, $coParams] = RBAC::scopeSql('owner_id', $user);
-        $coStmt = $pdo->prepare("SELECT id, name, industry, email, phone FROM companies WHERE {$coScope} AND deleted_at IS NULL AND (name LIKE ? OR industry LIKE ? OR email LIKE ? OR phone LIKE ?) LIMIT 15");
+        $coStmt = $pdo->prepare("SELECT id, name, industry, email, phone FROM companies WHERE {$coScope} AND deleted_at IS NULL AND (name LIKE ? ESCAPE '\\\\' OR industry LIKE ? ESCAPE '\\\\' OR email LIKE ? ESCAPE '\\\\' OR phone LIKE ? ESCAPE '\\\\') LIMIT 15");
         $coStmt->execute(array_merge($coParams, [$term, $term, $term, $term]));
 
         [$dScope, $dParams] = RBAC::scopeSql('d.owner_id', $user);
-        $dStmt = $pdo->prepare("SELECT d.id, d.title, d.value, ps.name AS stage_name FROM deals d JOIN pipeline_stages ps ON ps.id = d.stage_id WHERE {$dScope} AND d.deleted_at IS NULL AND d.title LIKE ? LIMIT 15");
+        $dStmt = $pdo->prepare("SELECT d.id, d.title, d.value, ps.name AS stage_name FROM deals d JOIN pipeline_stages ps ON ps.id = d.stage_id WHERE {$dScope} AND d.deleted_at IS NULL AND d.title LIKE ? ESCAPE '\\\\' LIMIT 15");
         $dStmt->execute(array_merge($dParams, [$term]));
 
         return [
