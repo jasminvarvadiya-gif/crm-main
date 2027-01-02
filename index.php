@@ -17,37 +17,45 @@ require_once __DIR__ . '/core/Auth.php';
 require_once __DIR__ . '/core/RBAC.php';
 require_once __DIR__ . '/core/Firewall.php';
 
-// Models
-require_once __DIR__ . '/models/BaseModel.php';
-require_once __DIR__ . '/models/User.php';
-require_once __DIR__ . '/models/Lead.php';
-require_once __DIR__ . '/models/Company.php';
-require_once __DIR__ . '/models/Contact.php';
-require_once __DIR__ . '/models/Deal.php';
-require_once __DIR__ . '/models/Task.php';
-require_once __DIR__ . '/models/Activity.php';
-require_once __DIR__ . '/models/Notification.php';
-require_once __DIR__ . '/models/Chat.php';
-require_once __DIR__ . '/models/Report.php';
-require_once __DIR__ . '/models/CustomField.php';
-require_once __DIR__ . '/models/AdminSettings.php';
+// Models (Staff Panel — Core CRM Entities)
+require_once __DIR__ . '/staff/models/BaseModel.php';
+require_once __DIR__ . '/staff/models/Lead.php';
+require_once __DIR__ . '/staff/models/Company.php';
+require_once __DIR__ . '/staff/models/Contact.php';
+require_once __DIR__ . '/staff/models/Deal.php';
+require_once __DIR__ . '/staff/models/Task.php';
+require_once __DIR__ . '/staff/models/Activity.php';
+require_once __DIR__ . '/staff/models/Notification.php';
 
-// Controllers
-require_once __DIR__ . '/controllers/AuthController.php';
-require_once __DIR__ . '/controllers/DashboardController.php';
-require_once __DIR__ . '/controllers/LeadController.php';
-require_once __DIR__ . '/controllers/ContactController.php';
-require_once __DIR__ . '/controllers/CompanyController.php';
-require_once __DIR__ . '/controllers/DealController.php';
-require_once __DIR__ . '/controllers/TaskController.php';
-require_once __DIR__ . '/controllers/ActivityController.php';
-require_once __DIR__ . '/controllers/ReportController.php';
-require_once __DIR__ . '/controllers/AdminController.php';
-require_once __DIR__ . '/controllers/ProfileController.php';
-require_once __DIR__ . '/controllers/SearchController.php';
-require_once __DIR__ . '/controllers/NotificationController.php';
-require_once __DIR__ . '/controllers/ChatController.php';
-require_once __DIR__ . '/controllers/CalendarController.php';
+// Models (Manager Panel — Analytics & Team Chat)
+require_once __DIR__ . '/manager/models/Chat.php';
+require_once __DIR__ . '/manager/models/Report.php';
+
+// Models (Admin Panel — Users, Settings & Custom Fields)
+require_once __DIR__ . '/admin/models/User.php';
+require_once __DIR__ . '/admin/models/CustomField.php';
+require_once __DIR__ . '/admin/models/AdminSettings.php';
+
+// Controllers (Staff Panel)
+require_once __DIR__ . '/staff/controllers/AuthController.php';
+require_once __DIR__ . '/staff/controllers/DashboardController.php';
+require_once __DIR__ . '/staff/controllers/LeadController.php';
+require_once __DIR__ . '/staff/controllers/ContactController.php';
+require_once __DIR__ . '/staff/controllers/CompanyController.php';
+require_once __DIR__ . '/staff/controllers/DealController.php';
+require_once __DIR__ . '/staff/controllers/TaskController.php';
+require_once __DIR__ . '/staff/controllers/ActivityController.php';
+require_once __DIR__ . '/staff/controllers/ProfileController.php';
+require_once __DIR__ . '/staff/controllers/SearchController.php';
+require_once __DIR__ . '/staff/controllers/NotificationController.php';
+
+// Controllers (Manager Panel)
+require_once __DIR__ . '/manager/controllers/ReportController.php';
+require_once __DIR__ . '/manager/controllers/ChatController.php';
+require_once __DIR__ . '/manager/controllers/CalendarController.php';
+
+// Controllers (Admin Panel)
+require_once __DIR__ . '/admin/controllers/AdminController.php';
 
 Auth::startSession();
 Firewall::enforce();
@@ -63,7 +71,8 @@ $routes = [
         'login'                  => [AuthController::class, 'showLogin'],
         'logout'                 => [AuthController::class, 'logout'],
         'dashboard'              => [DashboardController::class, 'index'],
-        'search'                 => [DashboardController::class, 'search'],
+        'search'                 => [SearchController::class, 'index'],
+        'search/quick'           => [DashboardController::class, 'search'],
         'notifications'          => [DashboardController::class, 'notifications'],
         'leads'                  => [LeadController::class, 'index'],
         'leads/create'           => [LeadController::class, 'create'],
@@ -89,9 +98,9 @@ $routes = [
         'activities'             => [ActivityController::class, 'index'],
         'chat'                   => [ChatController::class, 'index'],
         'chat/poll'              => [ChatController::class, 'poll'],
+        'chat/file'              => [ChatController::class, 'file'],
         'reports'                => [ReportController::class, 'index'],
         'reports/export'         => [ReportController::class, 'exportCsv'],
-        'search'                 => [SearchController::class, 'index'],
         'profile'                => [ProfileController::class, 'index'],
         'admin/users'            => [AdminController::class, 'users'],
         'admin/settings'         => [AdminController::class, 'settings'],
@@ -121,6 +130,8 @@ $routes = [
         'tasks/delete'                => [TaskController::class, 'delete'],
         'activities/store'            => [ActivityController::class, 'store'],
         'chat/send'                   => [ChatController::class, 'send'],
+        'chat/edit'                   => [ChatController::class, 'edit'],
+        'chat/delete'                 => [ChatController::class, 'delete'],
         'reports/targets/save'        => [ReportController::class, 'saveTarget'],
         'notifications/read'          => [NotificationController::class, 'markRead'],
         'profile/update'              => [ProfileController::class, 'updateInfo'],
@@ -140,8 +151,32 @@ $routes = [
         'admin/custom-fields/store'   => [AdminController::class, 'storeCustomField'],
         'admin/custom-fields/delete'  => [AdminController::class, 'deleteCustomField'],
         'admin/backups/create'        => [AdminController::class, 'createBackup'],
+        'admin/maintenance/toggle'    => [AdminController::class, 'toggleMaintenance'],
     ],
 ];
+
+// Enforce Maintenance Mode for non-admin users when enabled in Admin -> Backups & Security
+$__maintenanceAllowed = ['login', 'logout', 'admin/backups', 'admin/backups/download', 'admin/backups/create', 'admin/maintenance/toggle'];
+if (!in_array($route, $__maintenanceAllowed, true)) {
+    try {
+        $__sysSettings = AdminSettings::getSettings();
+        if (($__sysSettings['maintenance_mode'] ?? '0') === '1' && !RBAC::isAdmin()) {
+            http_response_code(503);
+            header('Retry-After: 300');
+            $__ajaxRoutes = ['search/quick', 'notifications', 'chat/poll', 'chat/send', 'chat/edit', 'chat/delete', 'deals/move-stage', 'notifications/read'];
+            if (in_array($route, $__ajaxRoutes, true)) {
+                Response::json(['error' => 'System is currently in maintenance mode.'], 503);
+            }
+            Blade::render('auth.maintenance', [
+                'pageTitle'          => 'Maintenance Mode — ' . APP_NAME,
+                'maintenanceMessage' => (string)($__sysSettings['maintenance_message'] ?? 'We are currently performing scheduled maintenance and database backups. Please check back in a few minutes.'),
+            ]);
+            exit;
+        }
+    } catch (Throwable) {
+        // Ignore if database is not yet initialized
+    }
+}
 
 if (isset($routes[$method][$route])) {
     [$controller, $action] = $routes[$method][$route];

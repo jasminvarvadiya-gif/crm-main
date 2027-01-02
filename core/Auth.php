@@ -67,9 +67,8 @@ final class Auth
     private static function idleTimeoutSeconds(): int
     {
         try {
-            $stmt = Database::getInstance()->prepare("SELECT setting_value FROM system_settings WHERE setting_key = 'session_timeout_minutes' LIMIT 1");
-            $stmt->execute();
-            $mins = (int)$stmt->fetchColumn();
+            $settings = class_exists('AdminSettings') ? AdminSettings::getSettings() : [];
+            $mins = (int)($settings['session_timeout_minutes'] ?? 0);
             if ($mins >= 5 && $mins <= 1440) {
                 return $mins * 60;
             }

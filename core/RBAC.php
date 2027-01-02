@@ -37,6 +37,8 @@ final class RBAC
         return $user;
     }
 
+    private static array $visibleIdsCache = [];
+
     /**
      * Return array of user IDs visible to the current user based on hierarchy.
      * Returns null for Admin (unrestricted visibility).
@@ -52,6 +54,11 @@ final class RBAC
             return null; // All users
         }
 
+        $cacheKey = (int)$user['id'] . ':' . (string)$user['role'];
+        if (array_key_exists($cacheKey, self::$visibleIdsCache)) {
+            return self::$visibleIdsCache[$cacheKey];
+        }
+
         $ids = [(int)$user['id']];
 
         if ($user['role'] === ROLE_MANAGER) {
@@ -63,7 +70,9 @@ final class RBAC
             }
         }
 
-        return array_values(array_unique($ids));
+        $result = array_values(array_unique($ids));
+        self::$visibleIdsCache[$cacheKey] = $result;
+        return $result;
     }
 
     /**
