@@ -26,14 +26,14 @@
     margin: 0 auto 22px; font-size: 14px; line-height: 1.6; color: #4d4129; max-width: 360px;
   }
   .mnt-meta {
-    padding: 12px 14px; border-radius: 12px; background: #e2d6b9; border: 1px solid #d5c7a4;
+    padding: 12px 14px; border-radius: 12px; background: #f1f5f9; border: 1px solid #e2e8f0;
     font-size: 12px; color: #4d4129; margin-bottom: 20px;
   }
   .mnt-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
   .mnt-btn-outline {
-    background: #f4edd9; color: #2b2416; border: 1px solid #c0b088;
+    background: #ffffff; color: #0f172a; border: 1px solid #cbd5e1;
   }
-  .mnt-btn-outline:hover { background: #e2d6b9; }
+  .mnt-btn-outline:hover { background: #f1f5f9; }
 </style>
 @endsection
 

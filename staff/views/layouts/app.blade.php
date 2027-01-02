@@ -31,16 +31,16 @@
        Social Amplifiers CRM — Forest Obsidian & Signal Emerald (v4)
        ===================================================================== */
     :root {
-      --bg-canvas: #ebe2ca;
-      --bg-surface: #f4edd9;
-      --bg-subtle: #e2d6b9;
-      --border: #d5c7a4;
-      --border-strong: #c0b088;
+      --bg-canvas: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
 
-      --text-primary: #2b2416;
-      --text-secondary: #4d4129;
-      --text-muted: #6f6043;
-      --text-faint: #948464;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #475569;
+      --text-faint: #64748b;
 
       --primary: #0f4c45;
       --primary-hover: #0a3631;
@@ -392,7 +392,7 @@
 
     /* ---- Floating Architectural Topbar ---- */
     .crm-topbar {
-      background: rgba(244, 237, 217, 0.94);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--border);
@@ -656,13 +656,13 @@
     table.crm-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13px;
+      font-size: 14px;
       font-variant-numeric: tabular-nums;
     }
     table.crm-table th {
       text-align: left;
-      padding: 11px 16px;
-      font-size: 11px;
+      padding: 12px 16px;
+      font-size: 11.5px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
@@ -706,7 +706,7 @@
     .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
     .form-group { margin-bottom: 14px; min-width: 0; }
     .form-group.full { grid-column: 1 / -1; }
-    .form-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
+    .form-label { display: block; font-size: 13px; font-weight: 600; color: var(--text-primary); margin-bottom: 6px; }
     .form-control {
       width: 100%;
       max-width: 100%;
@@ -714,7 +714,7 @@
       padding: 9px 12px;
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-sm);
-      font-size: 13.5px;
+      font-size: 14px;
       font-family: inherit;
       background: var(--bg-surface);
       color: var(--text-primary);

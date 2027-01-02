@@ -8,6 +8,30 @@
      STAFF PANEL — Bento Command Center Dashboard
      Zero external libraries · Synced to Light/Dark & Personal Color Theme
      ===================================================================== */
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulseRing {
+    0%, 100% { box-shadow: 0 0 0 3px var(--accent-glow, rgba(16,185,129,0.22)); }
+    50% { box-shadow: 0 0 0 6px rgba(16,185,129,0.08); }
+  }
+  @keyframes barRise {
+    from { transform: scaleY(0); }
+    to { transform: scaleY(1); }
+  }
+  @keyframes barSlide {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+  @keyframes sparkDraw {
+    from { stroke-dasharray: 200; stroke-dashoffset: 200; }
+    to { stroke-dasharray: 200; stroke-dashoffset: 0; }
+  }
+  .kpi-spark path, .kpi-spark polyline {
+    animation: sparkDraw 1s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both;
+  }
+
   .dash-hero {
     background-color: var(--bg-surface);
     background-image:
@@ -27,6 +51,7 @@
     box-shadow: var(--shadow-sm);
     position: relative;
     overflow: hidden;
+    animation: fadeSlideUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
   .dash-hero::before {
     content: '';
@@ -46,6 +71,7 @@
     width: 7px; height: 7px; border-radius: 50%;
     background: var(--accent);
     box-shadow: 0 0 0 3px var(--accent-glow);
+    animation: pulseRing 2.2s ease-in-out infinite;
   }
   .hero-title { margin: 0 0 5px; font-size: 25px; font-weight: 800; letter-spacing: -0.03em; color: var(--text-primary); line-height: 1.18; }
   .hero-sub { margin: 0; font-size: 13px; color: var(--text-muted); max-width: 500px; }
@@ -55,7 +81,9 @@
     padding: 9px 14px; border-radius: 13px;
     background: var(--bg-surface); border: 1px solid var(--border);
     box-shadow: var(--shadow-xs); min-width: 102px;
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
   }
+  .hero-metric:hover { transform: translateY(-2px); border-color: var(--primary-border); box-shadow: var(--shadow-sm); }
   .hero-metric-lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
   .hero-metric-val { font-size: 16px; font-weight: 800; color: var(--text-primary); font-variant-numeric: tabular-nums; margin-top: 2px; }
   .hero-actions { display: flex; gap: 7px; flex-wrap: wrap; }
@@ -86,53 +114,76 @@
   }
 
   .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
+  .kpi-grid > *, .bento-charts > *, .bento-bottom > * { min-width: 0; }
   .kpi-card {
     background: var(--bg-surface); border: 1px solid var(--border); border-radius: 18px;
     padding: 18px 20px 14px; box-shadow: var(--shadow-xs); position: relative; overflow: hidden;
-    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+    animation: fadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
+  .kpi-card:nth-child(1) { animation-delay: 0.04s; }
+  .kpi-card:nth-child(2) { animation-delay: 0.10s; }
+  .kpi-card:nth-child(3) { animation-delay: 0.16s; }
+  .kpi-card:nth-child(4) { animation-delay: 0.22s; }
   .kpi-card::after {
     content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
-    background: var(--kpi-accent, var(--primary)); opacity: 0.75;
+    background: var(--kpi-accent, var(--primary)); opacity: 0.8;
+    transition: height 0.2s ease, opacity 0.2s ease;
   }
-  .kpi-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-sm); border-color: var(--kpi-accent, var(--primary)); }
+  .kpi-card:hover { transform: translateY(-4px); box-shadow: 0 12px 26px rgba(15, 23, 42, 0.08); border-color: var(--kpi-accent, var(--primary)); }
+  .kpi-card:hover::after { height: 4px; opacity: 1; }
   .kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .kpi-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
-  .kpi-icon { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; flex-shrink: 0; }
+  .kpi-icon { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; flex-shrink: 0; transition: transform 0.22s ease; }
+  .kpi-card:hover .kpi-icon { transform: scale(1.08) rotate(-4deg); }
   .kpi-bottom { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-top: 10px; }
   .kpi-value { font-size: 27px; font-weight: 800; letter-spacing: -0.03em; color: var(--text-primary); font-variant-numeric: tabular-nums; line-height: 1.1; }
   .kpi-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 5px; }
   .kpi-spark { width: 82px; height: 34px; flex-shrink: 0; overflow: visible; }
 
   .bento-charts { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; margin-bottom: 18px; }
-  .bento-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow-xs); overflow: hidden; }
+  .bento-card {
+    background: var(--bg-surface); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow-xs); overflow: hidden;
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    animation: fadeSlideUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
+  }
+  .bento-card:hover { box-shadow: var(--shadow-sm); }
   .bento-head { padding: 15px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
   .bento-title { margin: 0; font-size: 14.5px; font-weight: 800; letter-spacing: -0.02em; color: var(--text-primary); }
   .bento-body { padding: 18px 20px; }
 
   .rev-bars { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; height: 196px; padding-top: 18px; }
   .rev-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; height: 100%; }
-  .rev-amt { font-size: 11px; font-weight: 700; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .rev-amt { font-size: 11px; font-weight: 700; color: var(--text-secondary); font-variant-numeric: tabular-nums; transition: transform 0.18s ease, color 0.18s ease; }
   .rev-track { width: 100%; max-width: 42px; height: 132px; background: var(--bg-subtle); border-radius: 10px; display: flex; align-items: flex-end; overflow: hidden; }
-  .rev-fill { width: 100%; border-radius: 10px 10px 4px 4px; background: linear-gradient(180deg, var(--accent), var(--primary)); transition: height 0.4s ease; }
+  .rev-fill {
+    width: 100%; border-radius: 10px 10px 4px 4px; background: linear-gradient(180deg, var(--accent), var(--primary));
+    transform-origin: bottom; animation: barRise 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both;
+    transition: filter 0.18s ease;
+  }
+  .rev-col:hover .rev-fill { filter: brightness(1.12); }
+  .rev-col:hover .rev-amt { transform: translateY(-2px); color: var(--primary); }
   .rev-lbl { font-size: 11.5px; font-weight: 700; color: var(--text-muted); }
 
   .donut-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 6px 0; }
   .donut-legend { width: 100%; display: grid; gap: 8px; }
-  .dl-row { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; padding: 6px 10px; border-radius: 9px; background: var(--bg-canvas); border: 1px solid var(--border); }
+  .dl-row { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; padding: 6px 10px; border-radius: 9px; background: var(--bg-canvas); border: 1px solid var(--border); transition: transform 0.16s ease, border-color 0.16s ease; }
+  .dl-row:hover { transform: translateX(3px); border-color: var(--border-strong); }
   .dl-dot { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 7px; }
 
   .prog-row { margin-bottom: 14px; }
   .prog-row:last-child { margin-bottom: 0; }
   .prog-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; margin-bottom: 6px; gap: 8px; }
   .prog-track { height: 8px; background: var(--bg-subtle); border-radius: 999px; overflow: hidden; }
-  .prog-fill { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
+  .prog-fill { height: 100%; border-radius: 999px; transform-origin: left; animation: barSlide 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both; }
 
   .task-row {
     display: flex; justify-content: space-between; align-items: center; gap: 10px;
     padding: 10px 12px; border-radius: 11px; background: var(--bg-canvas);
     border: 1px solid var(--border); margin-bottom: 8px;
+    transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
   }
+  .task-row:hover { transform: translateX(3px); border-color: var(--primary-border); background: var(--bg-surface); }
   .task-row:last-child { margin-bottom: 0; }
   .dash-tl { display: flex; flex-direction: column; }
   .dash-tl-item { display: flex; gap: 11px; padding-bottom: 14px; position: relative; }
@@ -146,8 +197,19 @@
     .bento-charts, .bento-bottom { grid-template-columns: 1fr; }
   }
   @media (max-width: 680px) {
+    .dash-hero { padding: 18px 16px; border-radius: 16px; gap: 16px; }
+    .hero-title { font-size: 20px; }
     .kpi-grid { grid-template-columns: 1fr; }
-    .hero-right { align-items: flex-start; }
+    .hero-right { width: 100%; align-items: stretch; }
+    .hero-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+    .hero-metric { min-width: 0; }
+    .bento-body { padding: 15px 16px; }
+    .rev-bars { gap: 8px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dash-hero, .kpi-card, .bento-card, .rev-fill, .prog-fill, .hero-pulse {
+      animation: none !important; transition: none !important;
+    }
   }
 </style>
 @endsection
@@ -169,9 +231,9 @@
     <div>
       <div class="hero-eyebrow">
         <span class="hero-pulse"></span>
-        <span>{{ date('l, M j') }} &middot; {{ role_label($user['role']) }}</span>
+        <span>{{ date('l, M j') }} &middot; <span id="liveDashClock">{{ date('h:i A') }}</span> &middot; {{ role_label($user['role']) }}</span>
       </div>
-      <h2 class="hero-title">Good day, {{ explode(' ', $user['name'])[0] }}</h2>
+      <h2 class="hero-title"><span id="liveDashGreeting">Good day</span>, {{ explode(' ', $user['name'])[0] }}</h2>
       <p class="hero-sub">Your personal overview of assigned leads, active deals, follow-ups, and sales progress.</p>
     </div>
     <div class="hero-right">
@@ -461,4 +523,58 @@
       </div>
     </div>
   </div>
+@endsection
+
+@section('scripts')
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    // Dynamic time-of-day greeting & live clock
+    const greetEl = document.getElementById('liveDashGreeting');
+    const clockEl = document.getElementById('liveDashClock');
+    const syncClock = () => {
+      const now = new Date();
+      const h = now.getHours();
+      if (greetEl) {
+        greetEl.textContent = h < 12 ? 'Good morning' : (h < 17 ? 'Good afternoon' : 'Good evening');
+      }
+      if (clockEl) {
+        clockEl.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      }
+    };
+    syncClock();
+    setInterval(syncClock, 30000);
+
+    // Smooth count-up animation for KPI & Hero numbers
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.querySelectorAll('.kpi-value, .hero-metric-val').forEach((el) => {
+        const raw = el.textContent.trim();
+        const match = raw.match(/^([^0-9-]*)(-?[\d,]+(?:\.\d+)?)(.*)$/);
+        if (!match) return;
+        const prefix = match[1];
+        const numStr = match[2].replace(/,/g, '');
+        const suffix = match[3];
+        const target = parseFloat(numStr);
+        if (!Number.isFinite(target) || target === 0) return;
+
+        const decimals = (numStr.split('.')[1] || '').length;
+        const duration = 700;
+        const start = performance.now();
+
+        const step = (now) => {
+          const p = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - p, 3);
+          const current = target * eased;
+          const formatted = current.toLocaleString(undefined, {
+            minimumFractionDigits: decimals,
+            maximumFractionDigits: decimals,
+          });
+          el.textContent = prefix + formatted + suffix;
+          if (p < 1) requestAnimationFrame(step);
+          else el.textContent = raw;
+        };
+        requestAnimationFrame(step);
+      });
+    }
+  });
+</script>
 @endsection
