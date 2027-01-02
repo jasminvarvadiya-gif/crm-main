@@ -8,11 +8,16 @@
      Tasks & Follow-Ups — Modern Productivity Hub (Linear / Things Style)
      Pure CSS + Inline SVG + Vanilla JS · Light (Warm White) & Dark Native
      ===================================================================== */
+  @keyframes tkFadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
   .tk-wrap {
     display: grid;
     gap: 16px;
     color: var(--text-primary);
   }
+  .tk-wrap > *, .tk-grid > * { min-width: 0; }
 
   /* ---- 1. Compact KPI Summary Ribbon ---- */
   .tk-stats {
@@ -24,20 +29,26 @@
     background: var(--bg-surface);
     border: 1px solid var(--border);
     border-radius: 15px;
-    padding: 14px 16px;
+    padding: 15px 16px;
     display: flex;
     align-items: center;
     gap: 13px;
     box-shadow: var(--shadow-xs);
-    transition: border-color 0.15s ease, transform 0.15s ease;
+    transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+    animation: tkFadeUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
+  .tk-stat:nth-child(1) { animation-delay: 0.03s; }
+  .tk-stat:nth-child(2) { animation-delay: 0.08s; }
+  .tk-stat:nth-child(3) { animation-delay: 0.13s; }
+  .tk-stat:nth-child(4) { animation-delay: 0.18s; }
   .tk-stat:hover {
     border-color: var(--ts-col, var(--border-strong));
-    transform: translateY(-1px);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
   }
   .tk-stat-ico {
-    width: 38px;
-    height: 38px;
+    width: 40px;
+    height: 40px;
     border-radius: 11px;
     display: grid;
     place-items: center;
@@ -46,9 +57,9 @@
     flex-shrink: 0;
   }
   .tk-stat-lbl {
-    font-size: 10.5px;
+    font-size: 11.5px;
     font-weight: 800;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.05em;
     text-transform: uppercase;
     color: var(--text-muted);
   }
@@ -98,10 +109,10 @@
   .tk-tab {
     border: 0;
     background: transparent;
-    padding: 6px 11px;
+    padding: 6px 12px;
     border-radius: 8px;
     font-family: inherit;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 700;
     color: var(--text-muted);
     cursor: pointer;
@@ -262,9 +273,9 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 3px 9px;
+    padding: 3.5px 10px;
     border-radius: 999px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     background: var(--bg-surface);
     border: 1px solid var(--border);
@@ -377,9 +388,9 @@
     background: var(--bg-canvas);
     color: var(--text-secondary);
     border-radius: 999px;
-    padding: 5px 11px;
+    padding: 6px 12px;
     font-family: inherit;
-    font-size: 11.5px;
+    font-size: 12.5px;
     font-weight: 700;
     cursor: pointer;
     transition: all 0.14s ease;
@@ -408,9 +419,9 @@
     background: transparent;
     color: var(--text-muted);
     border-radius: 8px;
-    padding: 3px 8px;
+    padding: 4px 10px;
     font-family: inherit;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     cursor: pointer;
     transition: all 0.14s ease;
@@ -421,15 +432,20 @@
     background: var(--primary-soft);
   }
 
+  .tk-mobile-new-btn { display: none; }
   @media (max-width: 1120px) {
     .tk-grid { grid-template-columns: 1fr; }
     .tk-composer { position: static; }
+    .tk-mobile-new-btn { display: inline-flex; }
   }
   @media (max-width: 820px) {
     .tk-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 520px) {
-    .tk-stats { grid-template-columns: 1fr; }
+    .tk-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .tk-stat { padding: 12px; gap: 10px; }
+    .tk-stat-val { font-size: 19px; }
+    .tk-search { min-width: 100%; }
     .tk-item { padding: 12px; }
   }
 </style>
